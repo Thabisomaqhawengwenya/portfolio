@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { FiArrowDown, FiArrowRight, FiDownload } from 'react-icons/fi'
 import { heroContainer, heroItem, scaleIn } from '../../styles/animations'
 import { popSpring } from '../UI'
+import ParticlePortrait from '../ParticlePortrait'
 import { useAccent } from '../../styles/ThemeContext'
 import { usePublicData } from '../../styles/PublicDataContext'
 import { recordCvDownload } from '../../services/analyticsService'
@@ -164,9 +165,11 @@ const SecondaryBtn = styled(motion.a)`
 /* ─── Visual / Avatar card ─── */
 const HeroVisual = styled(motion.div)`
   position: relative;
+  width: 100%;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
-    display: none;
+    max-width: 380px;
+    margin: 2rem auto 0;
   }
 `
 
@@ -184,44 +187,13 @@ const AvatarCard = styled(motion.div)`
 
 const AvatarBody = styled.div`
   flex: 1;
-  background: ${({ theme }) => theme.colors.surfaceAlt};
+  background: #0b1220;
   border-bottom: 3px solid #000000;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   overflow: hidden;
-
-  /* Dot-grid pattern — visible on both light and dark themes */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(
-      circle,
-      ${({ theme }) => theme.colors.border} 1.25px,
-      transparent 1.25px
-    );
-    background-size: 20px 20px;
-    opacity: 0.22;
-  }
-`
-
-const AvatarMonogram = styled.div<{ $isMono: boolean }>`
-  position: relative;
-  z-index: 1;
-  font-family: ${({ theme }) => theme.typography.fontDisplay};
-  font-size: 7.5rem;
-  font-weight: ${({ theme }) => theme.typography.weights.bold};
-  color: ${({ theme }) => theme.accentText ?? '#000000'};
-  letter-spacing: -0.05em;
-  line-height: 1;
-  background: ${({ theme }) => theme.colors.primary};
-  /* Always keep a crisp #000000 inner frame so white-on-white never blobs into its offset shadow */
-  border: 3px solid #000000;
-  padding: 1rem 1.5rem;
-  box-shadow: ${({ $isMono }) => ($isMono ? '7px 7px 0px #62D8F9' : '7px 7px 0px #000000')};
-  user-select: none;
 `
 
 /* AvatarFooter background is theme.primary so text uses accentText for contrast */
@@ -412,7 +384,7 @@ export default function Hero() {
 
           <AvatarCard>
             <AvatarBody>
-              <AvatarMonogram $isMono={isMonoTheme}>MN</AvatarMonogram>
+              <ParticlePortrait imageSrc="/profile.jpg" />
             </AvatarBody>
             <AvatarFooter>
               <AvatarIdentity>

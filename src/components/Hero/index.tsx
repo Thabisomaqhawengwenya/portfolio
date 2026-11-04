@@ -384,7 +384,7 @@ export default function Hero() {
 
           <AvatarCard>
             <AvatarBody>
-              <ParticlePortrait imageSrc="/profile.jpg" />
+              <ParticlePortrait />
             </AvatarBody>
             <AvatarFooter>
               <AvatarIdentity>

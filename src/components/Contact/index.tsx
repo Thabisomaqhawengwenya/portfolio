@@ -340,9 +340,9 @@ const SocialHandle = styled.span`
 
 /* References Block */
 const REFERRAL_PALETTE = [
-  { restBg: '#FFFBEB', accent: '#FFDC26', fg: '#000000' },
-  { restBg: '#EFFBFF', accent: '#62D8F9', fg: '#000000' },
-  { restBg: '#F0FBF6', accent: '#A6ECD3', fg: '#000000' },
+  { accent: '#FFDC26', fg: '#000000' },
+  { accent: '#62D8F9', fg: '#000000' },
+  { accent: '#A6ECD3', fg: '#000000' },
 ] as const
 
 const ReferralsBlock = styled(motion.div)`
@@ -403,17 +403,17 @@ const ReferralTopRow = styled.div`
   gap: 0.75rem;
 `
 
-const ReferralIndex = styled.span<{ $accent: string }>`
+const ReferralIndex = styled.span`
   font-family: ${({ theme }) => theme.typography.fontMono};
   font-size: 0.65rem;
   font-weight: ${({ theme }) => theme.typography.weights.bold};
   letter-spacing: 0.08em;
-  color: #000000;
-  background: ${({ $accent }) => $accent};
-  border: 2px solid #000000;
+  color: ${({ theme }) => theme.colors.text};
+  background: ${({ theme }) => theme.colors.surfaceAlt};
+  border: 2px solid ${({ theme }) => theme.colors.border};
   padding: 0.15rem 0.45rem;
   flex-shrink: 0;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 `
 
 const ReferralName = styled.p`
@@ -463,18 +463,15 @@ const ReferralLink = styled.a`
 `
 
 const ReferralCard = styled.div<{
-  $restBg: string
   $accent: string
   $hoverFg: string
-  $isMono: boolean
 }>`
   padding: ${({ theme }) => theme.spacing['6']};
   border-right: 3px solid ${({ theme }) => theme.colors.border};
-  border-top: 6px solid ${({ $accent }) => $accent};
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing['2']};
-  background: ${({ $isMono, $restBg, theme }) => ($isMono ? theme.colors.surface : $restBg)};
+  background: ${({ theme }) => theme.colors.surface};
   transition: background 0.18s ease, color 0.18s ease;
 
   &:last-child {
@@ -500,6 +497,7 @@ const ReferralCard = styled.div<{
 
       ${ReferralIndex} {
         background: #000000;
+        border-color: #000000;
         color: ${({ $accent }) => $accent};
       }
     }
@@ -779,14 +777,12 @@ export default function Contact() {
               return (
                 <ReferralCard
                   key={refItem.id}
-                  $restBg={palette.restBg}
                   $accent={palette.accent}
                   $hoverFg={palette.fg}
-                  $isMono={isMonoTheme}
                 >
                   <ReferralTopRow>
                     <ReferralName>{refItem.name}</ReferralName>
-                    <ReferralIndex $accent={palette.accent}>
+                    <ReferralIndex>
                       {String(idx + 1).padStart(2, '0')}
                     </ReferralIndex>
                   </ReferralTopRow>

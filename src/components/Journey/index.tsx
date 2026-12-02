@@ -162,7 +162,7 @@ export default function Journey() {
             <SectionEyebrow>Journey</SectionEyebrow>
             <SectionTitle>Where I've been,<br />what I've built.</SectionTitle>
             <SectionSubtitle>
-              My development journey — education, projects, and milestones.
+              My work experience, volunteer teaching, and software development training.
             </SectionSubtitle>
           </SectionHeader>
         </motion.div>

@@ -30,7 +30,7 @@ export interface Message {
   id: string; name: string; email: string; message: string; date: string; read: boolean
 }
 export interface AdminSettings {
-  bio: string; githubUrl: string; linkedinUrl: string; email: string; location: string
+  bio: string; githubUrl: string; linkedinUrl: string; email: string; phone?: string; location: string
 }
 
 interface AdminCtx {
@@ -81,10 +81,11 @@ interface AdminCtx {
 }
 
 const DEFAULT_SETTINGS: AdminSettings = {
-  bio: 'Front-End Software Developer from Bulawayo, Zimbabwe, currently training at Uncommon.org.',
+  bio: 'Front-End Developer and Junior Software Developer building responsive web interfaces and user-friendly applications with HTML, CSS, JavaScript, and React.js.',
   githubUrl: 'https://github.com/Thabisomaqhawengwenya',
   linkedinUrl: 'https://www.linkedin.com/in/maqhawe-ngwenya/',
-  email: 'thabisomaqhawengwenya@gmail.com',
+  email: 'Thabisomaqhawengwenya@gmail.com',
+  phone: '+263 787755074',
   location: 'Bulawayo, Zimbabwe',
 }
 

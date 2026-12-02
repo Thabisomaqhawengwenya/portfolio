@@ -240,11 +240,11 @@ export async function fsSaveSettings(s: AdminSettings): Promise<void> {
 const HERO_ID = 'main'
 const HERO_DEFAULTS: HeroContent = {
   greeting:  'Hello, World',
-  role:      'Front-End Software Developer. Building modern, useful, and engaging digital experiences — from Zimbabwe to the world.',
+  role:      'Front-End Developer | Junior Software Developer building responsive web interfaces and user-friendly applications with HTML, CSS, JavaScript, and React.js.',
   available: true,
-  sticker1:  'React + TS',
-  sticker2:  'Node.js',
-  sticker3:  'Front-End',
+  sticker1:  'React.js + TS',
+  sticker2:  'Node.js + Python',
+  sticker3:  'Figma + Git',
   cvUrl:     '/Maqhawe-Ngwenya-CV.pdf',
 }
 export async function fsGetHeroContent(): Promise<HeroContent> {

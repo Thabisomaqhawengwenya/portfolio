@@ -4,16 +4,16 @@ export const education: EducationItem[] = [
   {
     id:          'uncommon',
     institution: 'Uncommon.org',
-    program:     'Software Development',
-    field:       'Full-Stack Web Development',
+    program:     'Software Developer',
+    field:       'Software development bootcamp',
     startDate:   '2025',
     description:
-      'A rigorous, project-based software engineering programme. Covers the full web development stack from foundations to production deployment, with a focus on real-world application building and professional engineering practices.',
+      'Software development bootcamp focused on building responsive web interfaces and functional, user-friendly web applications using HTML, CSS, JavaScript, and React.js.',
     highlights: [
-      'Full-stack application development (React, Node.js, PostgreSQL)',
-      'Agile/Scrum team collaboration and code review culture',
-      'End-to-end project ownership from ideation to deployment',
-      'Emphasis on clean code, testing, and maintainability',
+      'Built responsive web interfaces with HTML5, CSS3, jQuery, and React.js',
+      'Worked with reusable components, TypeScript, and modern APIs',
+      'Practised full-stack fundamentals with Node.js and Python',
+      'Collaborated with teammates using Git and Figma',
     ],
     url: 'https://uncommon.org',
   },

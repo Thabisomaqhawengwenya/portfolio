@@ -334,9 +334,9 @@ export default function About() {
                   origin="left"
                   reducedMotion={prefersReducedMotion}
                 >
-                  Maqhawe Thabiso Ngwenya
-                </ScrollHighlight>{' '}
-                (also known as{' '}
+                  Maqhawe T Ngwenya
+                </ScrollHighlight>
+                , a{' '}
                 <ScrollHighlight
                   index={1}
                   total={totalHighlights}
@@ -345,9 +345,9 @@ export default function About() {
                   origin="right"
                   reducedMotion={prefersReducedMotion}
                 >
-                  Thabiso
+                  Front-End Developer
                 </ScrollHighlight>{' '}
-                or{' '}
+                and{' '}
                 <ScrollHighlight
                   index={2}
                   total={totalHighlights}
@@ -356,9 +356,9 @@ export default function About() {
                   origin="left"
                   reducedMotion={prefersReducedMotion}
                 >
-                  thabisongwenya
-                </ScrollHighlight>
-                ), a Front-End Software Developer based in{' '}
+                  Junior Software Developer
+                </ScrollHighlight>{' '}
+                with practical experience building responsive web interfaces and web applications using{' '}
                 <ScrollHighlight
                   index={3}
                   total={totalHighlights}
@@ -367,9 +367,13 @@ export default function About() {
                   origin="right"
                   reducedMotion={prefersReducedMotion}
                 >
-                  Bulawayo, Zimbabwe
+                  HTML, CSS, JavaScript, and React.js
                 </ScrollHighlight>
-                . Currently advancing my craft through{' '}
+                .
+              </Paragraph>
+
+              <Paragraph variants={staggerItem}>
+                I enjoy turning ideas and designs into{' '}
                 <ScrollHighlight
                   index={4}
                   total={totalHighlights}
@@ -378,83 +382,79 @@ export default function About() {
                   origin="left"
                   reducedMotion={prefersReducedMotion}
                 >
-                  Uncommon.org
-                </ScrollHighlight>
-                , I build modern web applications, accessible user interfaces, and responsive digital products.
-              </Paragraph>
-
-              <Paragraph variants={staggerItem}>
-                My primary technical focus is on{' '}
+                  functional, user-friendly experiences
+                </ScrollHighlight>{' '}
+                and solving problems through{' '}
                 <ScrollHighlight
                   index={5}
                   total={totalHighlights}
                   progress={smoothProgress}
                   tone="pink"
-                  origin="left"
+                  origin="right"
                   reducedMotion={prefersReducedMotion}
                 >
-                  React, TypeScript, JavaScript, and Node.js
+                  hands-on development
                 </ScrollHighlight>
-                . From building fluid UI/UX layouts to architecting backend services with{' '}
+                . Through personal projects and software development training at{' '}
                 <ScrollHighlight
                   index={6}
                   total={totalHighlights}
                   progress={smoothProgress}
                   tone="cyan"
-                  origin="right"
+                  origin="left"
                   reducedMotion={prefersReducedMotion}
                 >
-                  PostgreSQL and Cloud Firestore
+                  Uncommon.org
                 </ScrollHighlight>
-                , I care deeply about{' '}
+                , I have developed experience working with{' '}
                 <ScrollHighlight
                   index={7}
                   total={totalHighlights}
                   progress={smoothProgress}
                   tone="mint"
-                  origin="left"
+                  origin="right"
                   reducedMotion={prefersReducedMotion}
                 >
-                  clean code architecture
+                  reusable components, APIs, and modern web technologies
                 </ScrollHighlight>
-                , web performance, and delivering intuitive digital experiences.
+                .
               </Paragraph>
 
               <Paragraph variants={staggerItem}>
-                I focus on{' '}
+                I am eager to{' '}
                 <ScrollHighlight
                   index={8}
                   total={totalHighlights}
                   progress={smoothProgress}
                   tone="yellow"
-                  origin="right"
-                  reducedMotion={prefersReducedMotion}
-                >
-                  engineering fundamentals over shortcuts
-                </ScrollHighlight>{' '}
-                —{' '}
-                <ScrollHighlight
-                  index={9}
-                  total={totalHighlights}
-                  progress={smoothProgress}
-                  tone="cyan"
                   origin="left"
                   reducedMotion={prefersReducedMotion}
                 >
-                  continuous learning
+                  contribute to real-world projects
                 </ScrollHighlight>
-                , deliberate problem-solving, and writing{' '}
+                ,{' '}
                 <ScrollHighlight
-                  index={10}
+                  index={9}
                   total={totalHighlights}
                   progress={smoothProgress}
                   tone="pink"
                   origin="right"
                   reducedMotion={prefersReducedMotion}
                 >
-                  maintainable code
-                </ScrollHighlight>{' '}
-                that teammates and users enjoy working with.
+                  learn from experienced developers
+                </ScrollHighlight>
+                , and continue improving my{' '}
+                <ScrollHighlight
+                  index={10}
+                  total={totalHighlights}
+                  progress={smoothProgress}
+                  tone="cyan"
+                  origin="left"
+                  reducedMotion={prefersReducedMotion}
+                >
+                  technical skills
+                </ScrollHighlight>
+                .
               </Paragraph>
             </motion.div>
           </AboutLeft>
@@ -487,10 +487,10 @@ export default function About() {
                 active={inView}
               />
 
-              {/* Started — count up to 2026 */}
+              {/* Started — count up to 2025 */}
               <AnimatedStat
                 label="Started"
-                value={2026}
+                value={2025}
                 active={inView}
               />
             </StatsGrid>

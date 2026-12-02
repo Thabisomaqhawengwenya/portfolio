@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import styled from 'styled-components'
 import { motion } from 'framer-motion'
 import {
-  FiSave, FiGithub, FiLinkedin, FiMail, FiMapPin,
+  FiSave, FiGithub, FiLinkedin, FiMail, FiMapPin, FiPhone,
   FiAlertTriangle, FiDownload, FiCheck, FiDatabase, FiUploadCloud, FiRefreshCw, FiUpload,
 } from 'react-icons/fi'
 import { useAdmin } from '../context/AdminContext'
@@ -288,6 +288,11 @@ export default function AdminSettings() {
             <Label><FiMail size={11} /> Email</Label>
             <Input type="email" value={form.email} onChange={e => set('email', e.target.value)}
               placeholder="your@email.com" />
+          </Field>
+          <Field>
+            <Label><FiPhone size={11} /> Phone</Label>
+            <Input type="tel" value={form.phone ?? ''} onChange={e => set('phone', e.target.value)}
+              placeholder="+263 787755074" />
           </Field>
           <Field>
             <Label><FiGithub size={11} /> GitHub URL</Label>

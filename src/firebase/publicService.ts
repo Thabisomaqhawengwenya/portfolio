@@ -20,10 +20,11 @@ import { experience   as staticExperience   } from '../data/experience'
 import { certificates as staticCertificates } from '../data/certificates'
 
 const DEFAULT_SETTINGS: AdminSettings = {
-  bio:         'Front-End Software Developer from Bulawayo, Zimbabwe, currently training at Uncommon.org.',
+  bio:         'Front-End Developer and Junior Software Developer building responsive web interfaces and user-friendly applications with HTML, CSS, JavaScript, and React.js.',
   githubUrl:   'https://github.com/Thabisomaqhawengwenya',
   linkedinUrl: 'https://www.linkedin.com/in/maqhawe-ngwenya/',
-  email:       'thabisomaqhawengwenya@gmail.com',
+  email:       'Thabisomaqhawengwenya@gmail.com',
+  phone:       '+263 787755074',
   location:    'Bulawayo, Zimbabwe',
 }
 
@@ -76,7 +77,7 @@ export async function publicGetJourney(): Promise<ExperienceItem[]> {
 export async function publicGetSettings(): Promise<AdminSettings> {
   return tryFetch(async () => {
     const snap = await getDoc(doc(db, 'settings', 'main'))
-    return snap.exists() ? snap.data() as AdminSettings : DEFAULT_SETTINGS
+    return snap.exists() ? { ...DEFAULT_SETTINGS, ...(snap.data() as Partial<AdminSettings>) } : DEFAULT_SETTINGS
   }, DEFAULT_SETTINGS)
 }
 

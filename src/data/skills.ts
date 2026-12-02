@@ -4,47 +4,42 @@ export const skillGroups: SkillGroup[] = [
   {
     category: 'Frontend',
     skills: [
-      { name: 'React',             category: 'Frontend' },
-      { name: 'TypeScript',        category: 'Frontend' },
-      { name: 'JavaScript',        category: 'Frontend' },
-      { name: 'HTML',              category: 'Frontend' },
-      { name: 'CSS',               category: 'Frontend' },
-      { name: 'Styled Components', category: 'Frontend' },
-      { name: 'Vite',              category: 'Frontend' },
-      { name: 'Framer Motion',     category: 'Frontend' },
+      { name: 'HTML5',      category: 'Frontend' },
+      { name: 'CSS3',       category: 'Frontend' },
+      { name: 'JavaScript', category: 'Frontend' },
+      { name: 'jQuery',     category: 'Frontend' },
+      { name: 'React.js',   category: 'Frontend' },
+      { name: 'TypeScript', category: 'Frontend' },
     ],
   },
   {
     category: 'Backend',
     skills: [
       { name: 'Node.js',   category: 'Backend' },
-      { name: 'Express',   category: 'Backend' },
+      { name: 'Python',    category: 'Backend' },
       { name: 'REST APIs', category: 'Backend' },
-    ],
-  },
-  {
-    category: 'Database',
-    skills: [
-      { name: 'SQL',        category: 'Database' },
-      { name: 'PostgreSQL', category: 'Database' },
-      { name: 'Prisma',     category: 'Database' },
     ],
   },
   {
     category: 'Tools',
     skills: [
-      { name: 'Git',    category: 'Tools' },
-      { name: 'GitHub', category: 'Tools' },
-      { name: 'VS Code',category: 'Tools' },
-      { name: 'Figma',  category: 'Tools' },
+      { name: 'Git', category: 'Tools' },
+    ],
+  },
+  {
+    category: 'Design',
+    skills: [
+      { name: 'Figma', category: 'Design' },
     ],
   },
   {
     category: 'Other',
     skills: [
-      { name: 'Agile / Scrum',           category: 'Other' },
-      { name: 'AI-assisted Development', category: 'Other' },
-      { name: 'Accessibility (WCAG)',    category: 'Other' },
+      { name: 'Creativity',           category: 'Other' },
+      { name: 'Strong Communication', category: 'Other' },
+      { name: 'Team Collaboration',   category: 'Other' },
+      { name: 'Problem Solving',      category: 'Other' },
+      { name: 'Adaptability',         category: 'Other' },
     ],
   },
 ]

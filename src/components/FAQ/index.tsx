@@ -23,37 +23,37 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: 'bio',
     category: 'About Me',
-    question: 'Who is Maqhawe Thabiso Ngwenya?',
+    question: 'Who is Maqhawe T Ngwenya?',
     answer:
-      'I am a Zimbabwean Front-End Software Developer based in Bulawayo, Zimbabwe. An alumnus of Uncommon.org, I build performant, accessible web applications and modern user interfaces utilizing React, TypeScript, Node.js, Express, PostgreSQL, and Cloud Firestore.',
+      'I am a Front-End Developer and Junior Software Developer building responsive web interfaces and web applications using HTML, CSS, JavaScript, and React.js. Alongside software development training at Uncommon.org, I volunteer as a Scratch Coding Instructor helping learners build foundational coding skills.',
   },
   {
     id: 'services',
     category: 'Engineering Services',
     question: 'What engineering services and technical expertise do you provide?',
     answer:
-      'I deliver high-performance front-end and web engineering: responsive user interfaces (React, TypeScript, styled-components, Tailwind), modern component systems, RESTful API integrations (Node.js, Express, Prisma), database querying (PostgreSQL, Cloud Firestore), performance optimization, and SEO-first web architecture.',
+      'I build responsive web interfaces, reusable UI components with React.js and TypeScript, interactive front-end functionality, and API integrations. I focus on turning ideas and Figma designs into functional, user-friendly experiences through hands-on debugging and collaboration.',
   },
   {
     id: 'availability',
     category: 'Career & Hiring',
     question: 'Are you available for full-time remote roles or freelance contracts?',
     answer:
-      'Yes. I am actively available for global remote full-time front-end software developer opportunities, long-term contracts, and high-impact freelance projects. I have extensive experience collaborating asynchronously and shipping production code with distributed teams.',
+      'Yes. I am eager to contribute to real-world projects, learn from experienced developers, and take on Front-End Developer or Junior Software Developer opportunities, whether remote full-time, contract, or collaborative.',
   },
   {
     id: 'tech-stack',
     category: 'Technical Stack',
     question: 'What technologies and frameworks make up your primary stack?',
     answer:
-      'My primary stack centers on React 19, TypeScript, Vite, and modern styling architectures. On the backend, I leverage Node.js, Express, and PostgreSQL with Prisma ORM, alongside Firebase and Google Cloud Firestore for real-time applications.',
+      'My tech stack includes HTML5, CSS3, jQuery, JavaScript, React.js, TypeScript, Node.js, Python, Git, and Figma.',
   },
   {
     id: 'location-contact',
     category: 'Collaboration',
-    question: 'Where are you based and what time zones do you support?',
+    question: 'Where are you based and how can I reach you?',
     answer:
-      'I am based in Bulawayo, Zimbabwe (CAT / UTC+2), which provides natural working-hour overlap with European, African, and North American engineering teams. You can reach out directly through the contact section below, via LinkedIn, or by emailing me directly.',
+      'I am based in Bulawayo, Zimbabwe (CAT / UTC+2). You can reach me directly via email at Thabisomaqhawengwenya@gmail.com, by phone at +263 787755074, through the contact form below, or on GitHub and LinkedIn.',
   },
 ]
 

@@ -113,7 +113,6 @@ export interface GitHubStats {
 /* ─── Section Visibility ─── */
 export interface SectionVisibility {
   hero: boolean
-  marquee: boolean
   about: boolean
   journey: boolean
   skills: boolean
@@ -125,7 +124,6 @@ export interface SectionVisibility {
 
 export const DEFAULT_SECTION_VISIBILITY: SectionVisibility = {
   hero: true,
-  marquee: true,
   about: true,
   journey: true,
   skills: true,

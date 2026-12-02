@@ -11,7 +11,6 @@ import { PublicDataProvider, usePublicData } from './styles/PublicDataContext'
 import { recordPageView } from './services/analyticsService'
 import Navbar   from './components/Navbar'
 import Hero     from './components/Hero'
-import Marquee  from './components/Marquee'
 import About    from './components/About'
 import Journey  from './components/Journey'
 import Skills   from './components/Skills'
@@ -120,7 +119,6 @@ function PortfolioApp() {
       <Navbar />
       <main id="main-content">
         {sectionVisibility.hero && <Hero />}
-        {sectionVisibility.marquee && <Marquee />}
         {sectionVisibility.about && <About />}
         {sectionVisibility.journey && <Journey />}
         {sectionVisibility.skills && <Skills />}

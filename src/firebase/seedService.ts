@@ -10,10 +10,11 @@ import type { Project, Certificate, ExperienceItem, SkillGroup, HeroContent, Sec
 import type { AdminSettings } from '../admin/context/AdminContext'
 
 const DEFAULT_SETTINGS: AdminSettings = {
-  bio:         'Front-End Software Developer from Bulawayo, Zimbabwe, currently training at Uncommon.org.',
+  bio:         'Front-End Developer and Junior Software Developer building responsive web interfaces and user-friendly applications with HTML, CSS, JavaScript, and React.js.',
   githubUrl:   'https://github.com/Thabisomaqhawengwenya',
   linkedinUrl: 'https://www.linkedin.com/in/maqhawe-ngwenya/',
-  email:       'thabisomaqhawengwenya@gmail.com',
+  email:       'Thabisomaqhawengwenya@gmail.com',
+  phone:       '+263 787755074',
   location:    'Bulawayo, Zimbabwe',
 }
 

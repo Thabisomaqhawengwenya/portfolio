@@ -3,7 +3,7 @@ import styled from 'styled-components'
 import { motion } from 'framer-motion'
 import {
   FiSave, FiEye, FiEyeOff, FiCheck, FiRotateCcw,
-  FiExternalLink, FiSliders, FiLayout, FiActivity,
+  FiExternalLink, FiSliders, FiLayout,
   FiUser, FiTrendingUp, FiCode, FiFolder, FiAward,
   FiHelpCircle, FiMail,
 } from 'react-icons/fi'
@@ -325,13 +325,6 @@ const SECTION_DEFINITIONS: SectionItemDef[] = [
     icon: <FiLayout />,
   },
   {
-    key: 'marquee',
-    title: 'Principles Ticker Marquee',
-    anchor: 'N/A',
-    description: 'Continuous animated tape displaying core developer disciplines, speed, and engineering focus.',
-    icon: <FiActivity />,
-  },
-  {
     key: 'about',
     title: 'About Me & GitHub Stats',
     anchor: '#about',
@@ -409,7 +402,6 @@ export default function AdminSections() {
   const handleEnableAll = () => {
     const allOn: SectionVisibility = {
       hero: true,
-      marquee: true,
       about: true,
       journey: true,
       skills: true,

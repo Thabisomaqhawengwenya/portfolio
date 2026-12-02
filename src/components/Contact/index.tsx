@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react'
 import styled from 'styled-components'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { FiGithub, FiLinkedin, FiMail, FiArrowRight, FiDownload, FiCheck, FiSend, FiCopy } from 'react-icons/fi'
+import { FiGithub, FiLinkedin, FiMail, FiPhone, FiArrowRight, FiDownload, FiCheck, FiSend, FiCopy, FiUserCheck } from 'react-icons/fi'
 import { Container, Section, SectionHeader, SectionEyebrow, SectionTitle, SectionSubtitle, popSpring } from '../UI'
 import { fadeUp, slideLeft } from '../../styles/animations'
 import { useAdmin } from '../../admin/context/AdminContext'
 import { usePublicData } from '../../styles/PublicDataContext'
 import { useAccent } from '../../styles/ThemeContext'
 import { recordContactSubmit } from '../../services/analyticsService'
+import { referrals } from '../../data/referrals'
 
 /* ─── Styled Components ─── */
 const ContactWrap = styled.div`
@@ -337,6 +338,127 @@ const SocialHandle = styled.span`
   color: inherit;
 `
 
+/* References Block */
+const ReferralsBlock = styled(motion.div)`
+  margin-top: ${({ theme }) => theme.spacing['10']};
+  border: 3px solid ${({ theme }) => theme.colors.border};
+  box-shadow: ${({ theme }) => theme.shadows.lg};
+  background: ${({ theme }) => theme.colors.surface};
+`
+
+const ReferralsHeader = styled.div`
+  padding: ${({ theme }) => theme.spacing['4']} ${({ theme }) => theme.spacing['6']};
+  border-bottom: 3px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.surfaceAlt};
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+`
+
+const ReferralsTitle = styled.h3`
+  font-family: ${({ theme }) => theme.typography.fontMono};
+  font-size: ${({ theme }) => theme.typography.sizes.xs};
+  font-weight: ${({ theme }) => theme.typography.weights.bold};
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: ${({ theme }) => theme.colors.text};
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+`
+
+const ReferralsOrg = styled.span`
+  font-family: ${({ theme }) => theme.typography.fontMono};
+  font-size: 0.65rem;
+  font-weight: ${({ theme }) => theme.typography.weights.bold};
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: ${({ theme }) => theme.accentText ?? theme.colors.text};
+  background: ${({ theme }) => theme.colors.primary};
+  padding: 0.2rem 0.55rem;
+  border: 2px solid ${({ theme }) => theme.colors.border};
+`
+
+const ReferralsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+    grid-template-columns: 1fr;
+  }
+`
+
+const ReferralCard = styled.div`
+  padding: ${({ theme }) => theme.spacing['6']};
+  border-right: 3px solid ${({ theme }) => theme.colors.border};
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing['2']};
+  background: ${({ theme }) => theme.colors.surface};
+  transition: background 0.15s ease;
+
+  &:last-child {
+    border-right: none;
+  }
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.surfaceAlt};
+  }
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+    border-right: none;
+    border-bottom: 3px solid ${({ theme }) => theme.colors.border};
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+`
+
+const ReferralName = styled.p`
+  font-family: ${({ theme }) => theme.typography.fontDisplay};
+  font-size: ${({ theme }) => theme.typography.sizes.lg};
+  font-weight: ${({ theme }) => theme.typography.weights.bold};
+  color: ${({ theme }) => theme.colors.text};
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+`
+
+const ReferralRole = styled.p`
+  font-size: ${({ theme }) => theme.typography.sizes.sm};
+  font-weight: ${({ theme }) => theme.typography.weights.medium};
+  color: ${({ theme }) => theme.colors.textMuted};
+  line-height: 1.4;
+  margin-bottom: ${({ theme }) => theme.spacing['2']};
+`
+
+const ReferralLinks = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding-top: ${({ theme }) => theme.spacing['3']};
+  border-top: 2px solid ${({ theme }) => theme.colors.borderSubtle};
+`
+
+const ReferralLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: ${({ theme }) => theme.typography.fontMono};
+  font-size: 0.7rem;
+  font-weight: ${({ theme }) => theme.typography.weights.bold};
+  color: ${({ theme }) => theme.colors.text};
+  text-decoration: none;
+  word-break: break-all;
+
+  &:hover {
+    text-decoration: underline;
+  }
+`
+
 /* ─── Component ─── */
 export default function Contact() {
   const ref = useRef(null)
@@ -489,7 +611,7 @@ export default function Contact() {
                 </StatusPill>
                 <InfoHeading>Open to opportunities.</InfoHeading>
                 <InfoText>
-                  Available for Front-End Software Developer roles, freelance web applications, and collaborative engineering projects.
+                  Available for Front-End Developer and Junior Software Developer roles, freelance web interfaces, and collaborative projects.
                 </InfoText>
 
                 <EmailCard
@@ -533,6 +655,12 @@ export default function Contact() {
               <SocialList>
                 {[
                   {
+                    icon: <FiPhone />,
+                    label: 'Phone',
+                    handle: settings.phone || '+263 787755074',
+                    href: `tel:${(settings.phone || '+263 787755074').replace(/\s+/g, '')}`,
+                  },
+                  {
                     icon: <FiGithub />,
                     label: 'GitHub',
                     handle: settings.githubUrl.replace('https://', ''),
@@ -556,7 +684,7 @@ export default function Contact() {
                     key={s.label}
                     href={s.href}
                     target={s.href.startsWith('http') ? '_blank' : undefined}
-                    rel="noopener noreferrer"
+                    rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                     download={'download' in s && s.download ? s.handle : undefined}
                     $hoverBg={hoverBg}
                     $hoverFg={hoverFg}
@@ -576,6 +704,38 @@ export default function Contact() {
             </InfoPane>
           </motion.div>
         </ContactWrap>
+
+        <ReferralsBlock
+          variants={fadeUp}
+          initial="hidden"
+          animate={inView ? 'visible' : 'hidden'}
+          transition={{ delay: 0.25 }}
+        >
+          <ReferralsHeader>
+            <ReferralsTitle>
+              <FiUserCheck aria-hidden="true" /> Referrals &amp; References
+            </ReferralsTitle>
+            <ReferralsOrg>Uncommon.org</ReferralsOrg>
+          </ReferralsHeader>
+          <ReferralsGrid>
+            {referrals.map(refItem => (
+              <ReferralCard key={refItem.id}>
+                <ReferralName>{refItem.name}</ReferralName>
+                <ReferralRole>{refItem.role}</ReferralRole>
+                <ReferralLinks>
+                  <ReferralLink href={`mailto:${refItem.email}`}>
+                    <FiMail size={12} aria-hidden="true" />
+                    {refItem.email}
+                  </ReferralLink>
+                  <ReferralLink href={`tel:${refItem.phone.replace(/\s+/g, '')}`}>
+                    <FiPhone size={12} aria-hidden="true" />
+                    {refItem.phone}
+                  </ReferralLink>
+                </ReferralLinks>
+              </ReferralCard>
+            ))}
+          </ReferralsGrid>
+        </ReferralsBlock>
       </Container>
     </Section>
   )

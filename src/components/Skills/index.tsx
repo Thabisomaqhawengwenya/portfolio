@@ -6,6 +6,7 @@ import { fadeUp } from '../../styles/animations'
 import { skillGroups as staticSkills } from '../../data/skills'
 import { useAccent }     from '../../styles/ThemeContext'
 import { usePublicData } from '../../styles/PublicDataContext'
+import { getSkillIcon }  from './skillIcons'
 import type { SkillCategory } from '../../types'
 
 /* Category colour palette for non-mono themes */
@@ -99,7 +100,21 @@ const SkillsWrap = styled.div`
   gap: ${({ theme }) => theme.spacing['2']};
 `
 
+const SkillIcon = styled.span<{ $color: string; $isMono: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+  line-height: 1;
+  color: ${({ $color, $isMono }) => ($isMono ? 'currentColor' : $color)};
+  transition: color 0.1s ease;
+`
+
 const SkillPill = styled(motion.span)`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-family: ${({ theme }) => theme.typography.fontBody};
   font-size: ${({ theme }) => theme.typography.sizes.sm};
   font-weight: ${({ theme }) => theme.typography.weights.bold};
@@ -115,8 +130,12 @@ const SkillPill = styled(motion.span)`
 
   &:hover {
     background: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.text};
+    color: ${({ theme }) => theme.accentText ?? theme.colors.text};
     box-shadow: 4px 4px 0 ${({ theme }) => theme.colors.border};
+
+    ${SkillIcon} {
+      color: inherit;
+    }
   }
 `
 
@@ -198,16 +217,22 @@ export default function Skills() {
                   {group.category}
                 </GroupLabel>
                 <SkillsWrap>
-                  {group.skills.map((skill, si) => (
-                    <SkillPill key={skill.name}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: si * 0.04 }}
-                      whileHover={{ scale: 1.12, y: -5 }}
-                      whileTap={{ scale: 0.93 }}>
-                      {skill.name}
-                    </SkillPill>
-                  ))}
+                  {group.skills.map((skill, si) => {
+                    const { Icon, color } = getSkillIcon(skill.name)
+                    return (
+                      <SkillPill key={skill.name}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: si * 0.04 }}
+                        whileHover={{ scale: 1.12, y: -5 }}
+                        whileTap={{ scale: 0.93 }}>
+                        <SkillIcon $color={color} $isMono={isMonoTheme} aria-hidden="true">
+                          <Icon />
+                        </SkillIcon>
+                        <span>{skill.name}</span>
+                      </SkillPill>
+                    )
+                  })}
                 </SkillsWrap>
               </GroupCard>
             ))}

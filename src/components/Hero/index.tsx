@@ -301,12 +301,12 @@ export default function Hero() {
 
   /* Use admin-managed content with sensible fallbacks */
   const greeting  = heroContent.greeting  || 'Hello, World'
-  const role      = heroContent.role      || 'Front-End Software Developer from Zimbabwe. Building modern, performant, and engaging web experiences.'
+  const role      = heroContent.role      || 'Front-End Developer | Junior Software Developer building responsive web interfaces and user-friendly applications with HTML, CSS, JavaScript, and React.js.'
   const cvUrl     = heroContent.cvUrl     || '/Maqhawe-Ngwenya-CV.pdf'
   const available = heroContent.available !== false
-  const stick1    = heroContent.sticker1  || 'React + TS'
-  const stick2    = heroContent.sticker2  || 'Node.js'
-  const stick3    = heroContent.sticker3  || 'Full-Stack'
+  const stick1    = heroContent.sticker1  || 'React.js + TS'
+  const stick2    = heroContent.sticker2  || 'Node.js + Python'
+  const stick3    = heroContent.sticker3  || 'Figma + Git'
 
   /* Cohesive Neo-Brutalist sticker palette (matches Navbar & About marker highlights) */
   const s1 = { bg: '#FFDC26', fg: '#000000' }
@@ -388,8 +388,8 @@ export default function Hero() {
             </AvatarBody>
             <AvatarFooter>
               <AvatarIdentity>
-                <AvatarMetaLabel>Software Developer</AvatarMetaLabel>
-                <AvatarNameText>Maqhawe Thabiso Ngwenya</AvatarNameText>
+                <AvatarMetaLabel>Front-End | Junior Software Dev</AvatarMetaLabel>
+                <AvatarNameText>Maqhawe T Ngwenya</AvatarNameText>
               </AvatarIdentity>
               {available && (
                 <AvailableDot>

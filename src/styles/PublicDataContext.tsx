@@ -44,10 +44,11 @@ const getCachedSections = (): SectionVisibility => {
 }
 
 const DEFAULT_SETTINGS: AdminSettings = {
-  bio:         'Front-End Software Developer based in Bulawayo, Zimbabwe, building performant web applications with React, TypeScript & Node.js.',
+  bio:         'Front-End Developer and Junior Software Developer building responsive web interfaces and user-friendly applications with HTML, CSS, JavaScript, and React.js.',
   githubUrl:   'https://github.com/Thabisomaqhawengwenya',
   linkedinUrl: 'https://www.linkedin.com/in/maqhawe-ngwenya/',
-  email:       'thabisomaqhawengwenya@gmail.com',
+  email:       'Thabisomaqhawengwenya@gmail.com',
+  phone:       '+263 787755074',
   location:    'Bulawayo, Zimbabwe',
 }
 

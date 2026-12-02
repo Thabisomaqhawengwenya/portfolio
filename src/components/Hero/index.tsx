@@ -4,7 +4,6 @@ import { FiArrowDown, FiArrowRight, FiDownload } from 'react-icons/fi'
 import { heroContainer, heroItem, scaleIn } from '../../styles/animations'
 import { popSpring } from '../UI'
 import ParticlePortrait from '../ParticlePortrait'
-import { useAccent } from '../../styles/ThemeContext'
 import { usePublicData } from '../../styles/PublicDataContext'
 import { recordCvDownload } from '../../services/analyticsService'
 
@@ -266,29 +265,6 @@ const AvailableDot = styled.div`
   }
 `
 
-/* Floating sticker badges — crisp black borders and distinct offset shadows in all themes */
-const Sticker = styled(motion.div)<{ $isMono: boolean }>`
-  position: absolute;
-  border: 2.5px solid #000000;
-  border-radius: 4px;
-  box-shadow: ${({ $isMono }) => ($isMono ? '4px 4px 0px #FFFFFF' : '4px 4px 0px #000000')};
-  padding: 0.42rem 0.9rem;
-  font-family: ${({ theme }) => theme.typography.fontMono};
-  font-size: ${({ theme }) => theme.typography.sizes.xs};
-  font-weight: ${({ theme }) => theme.typography.weights.bold};
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-  z-index: 10;
-
-  &:active {
-    cursor: grabbing;
-  }
-`
-
 /* ─── Component ─── */
 export default function Hero() {
   const scrollToProjects = () =>
@@ -296,7 +272,6 @@ export default function Hero() {
   const scrollToContact = () =>
     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
 
-  const { isMonoTheme } = useAccent()
   const { heroContent, settings, sectionVisibility } = usePublicData()
 
   /* Use admin-managed content with sensible fallbacks */
@@ -304,14 +279,6 @@ export default function Hero() {
   const role      = heroContent.role      || 'Front-End Developer | Junior Software Developer building responsive web interfaces and user-friendly applications with HTML, CSS, JavaScript, and React.js.'
   const cvUrl     = heroContent.cvUrl     || '/Maqhawe-Ngwenya-CV.pdf'
   const available = heroContent.available !== false
-  const stick1    = heroContent.sticker1  || 'React.js + TS'
-  const stick2    = heroContent.sticker2  || 'Node.js + Python'
-  const stick3    = heroContent.sticker3  || 'Figma + Git'
-
-  /* Cohesive Neo-Brutalist sticker palette (matches Navbar & About marker highlights) */
-  const s1 = { bg: '#FFDC26', fg: '#000000' }
-  const s2 = { bg: '#62D8F9', fg: '#000000' }
-  const s3 = { bg: '#A6ECD3', fg: '#000000' }
 
   return (
     <HeroSection id="home">
@@ -399,47 +366,6 @@ export default function Hero() {
               )}
             </AvatarFooter>
           </AvatarCard>
-
-          {/* Sticker badges — positioned around the canvas so they never collide with footer text */}
-          <Sticker
-            $isMono={isMonoTheme}
-            drag
-            dragConstraints={{ top: -35, bottom: 35, left: -35, right: 35 }}
-            dragElastic={0.35}
-            dragTransition={{ bounceStiffness: 400, bounceDamping: 20 }}
-            whileHover={{ scale: 1.08, rotate: 0 }}
-            whileDrag={{ scale: 1.16, zIndex: 100 }}
-            whileTap={{ scale: 0.95 }}
-            style={{ top: -16, right: -16, rotate: 4, background: s1.bg, color: s1.fg }}
-            title="Drag me!">
-            {stick1}
-          </Sticker>
-          <Sticker
-            $isMono={isMonoTheme}
-            drag
-            dragConstraints={{ top: -35, bottom: 35, left: -35, right: 35 }}
-            dragElastic={0.35}
-            dragTransition={{ bounceStiffness: 400, bounceDamping: 20 }}
-            whileHover={{ scale: 1.08, rotate: 0 }}
-            whileDrag={{ scale: 1.16, zIndex: 100 }}
-            whileTap={{ scale: 0.95 }}
-            style={{ top: '44%', left: -22, rotate: -4, background: s2.bg, color: s2.fg }}
-            title="Drag me!">
-            {stick2}
-          </Sticker>
-          <Sticker
-            $isMono={isMonoTheme}
-            drag
-            dragConstraints={{ top: -35, bottom: 35, left: -35, right: 35 }}
-            dragElastic={0.35}
-            dragTransition={{ bounceStiffness: 400, bounceDamping: 20 }}
-            whileHover={{ scale: 1.08, rotate: 0 }}
-            whileDrag={{ scale: 1.16, zIndex: 100 }}
-            whileTap={{ scale: 0.95 }}
-            style={{ bottom: 84, right: -18, rotate: -2, background: s3.bg, color: s3.fg }}
-            title="Drag me!">
-            {stick3}
-          </Sticker>
         </HeroVisual>
       </HeroInner>
     </HeroSection>

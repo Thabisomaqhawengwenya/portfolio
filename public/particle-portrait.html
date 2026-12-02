@@ -61,10 +61,10 @@
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var avail = Math.min(W * 0.92, (H - 70) * 0.96);
+    var avail = Math.min(W * 1.12, (H - 44) * 1.10);
     scale = avail / SIZE;
     ox = (W - SIZE * scale) / 2;
-    oy = (H - 60 - SIZE * scale) / 2 + 8;
+    oy = (H - 52 - SIZE * scale) / 2 + 4;
     for (var i = 0; i < parts.length; i++) {
       parts[i].hx = ox + parts[i].sx * scale;
       parts[i].hy = oy + parts[i].sy * scale;

@@ -339,6 +339,12 @@ const SocialHandle = styled.span`
 `
 
 /* References Block */
+const REFERRAL_PALETTE = [
+  { restBg: '#FFFBEB', accent: '#FFDC26', fg: '#000000' },
+  { restBg: '#EFFBFF', accent: '#62D8F9', fg: '#000000' },
+  { restBg: '#F0FBF6', accent: '#A6ECD3', fg: '#000000' },
+] as const
+
 const ReferralsBlock = styled(motion.div)`
   margin-top: ${({ theme }) => theme.spacing['10']};
   border: 3px solid ${({ theme }) => theme.colors.border};
@@ -390,31 +396,24 @@ const ReferralsGrid = styled.div`
   }
 `
 
-const ReferralCard = styled.div`
-  padding: ${({ theme }) => theme.spacing['6']};
-  border-right: 3px solid ${({ theme }) => theme.colors.border};
+const ReferralTopRow = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.spacing['2']};
-  background: ${({ theme }) => theme.colors.surface};
-  transition: background 0.15s ease;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+`
 
-  &:last-child {
-    border-right: none;
-  }
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.surfaceAlt};
-  }
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
-    border-right: none;
-    border-bottom: 3px solid ${({ theme }) => theme.colors.border};
-
-    &:last-child {
-      border-bottom: none;
-    }
-  }
+const ReferralIndex = styled.span<{ $accent: string }>`
+  font-family: ${({ theme }) => theme.typography.fontMono};
+  font-size: 0.65rem;
+  font-weight: ${({ theme }) => theme.typography.weights.bold};
+  letter-spacing: 0.08em;
+  color: #000000;
+  background: ${({ $accent }) => $accent};
+  border: 2px solid #000000;
+  padding: 0.15rem 0.45rem;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease;
 `
 
 const ReferralName = styled.p`
@@ -424,6 +423,7 @@ const ReferralName = styled.p`
   color: ${({ theme }) => theme.colors.text};
   letter-spacing: -0.02em;
   line-height: 1.2;
+  transition: color 0.18s ease;
 `
 
 const ReferralRole = styled.p`
@@ -432,6 +432,7 @@ const ReferralRole = styled.p`
   color: ${({ theme }) => theme.colors.textMuted};
   line-height: 1.4;
   margin-bottom: ${({ theme }) => theme.spacing['2']};
+  transition: color 0.18s ease;
 `
 
 const ReferralLinks = styled.div`
@@ -441,6 +442,7 @@ const ReferralLinks = styled.div`
   margin-top: auto;
   padding-top: ${({ theme }) => theme.spacing['3']};
   border-top: 2px solid ${({ theme }) => theme.colors.borderSubtle};
+  transition: border-color 0.18s ease;
 `
 
 const ReferralLink = styled.a`
@@ -453,9 +455,63 @@ const ReferralLink = styled.a`
   color: ${({ theme }) => theme.colors.text};
   text-decoration: none;
   word-break: break-all;
+  transition: color 0.18s ease;
 
   &:hover {
     text-decoration: underline;
+  }
+`
+
+const ReferralCard = styled.div<{
+  $restBg: string
+  $accent: string
+  $hoverFg: string
+  $isMono: boolean
+}>`
+  padding: ${({ theme }) => theme.spacing['6']};
+  border-right: 3px solid ${({ theme }) => theme.colors.border};
+  border-top: 6px solid ${({ $accent }) => $accent};
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing['2']};
+  background: ${({ $isMono, $restBg, theme }) => ($isMono ? theme.colors.surface : $restBg)};
+  transition: background 0.18s ease, color 0.18s ease;
+
+  &:last-child {
+    border-right: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: ${({ $accent }) => $accent};
+
+      ${ReferralName},
+      ${ReferralLink} {
+        color: ${({ $hoverFg }) => $hoverFg};
+      }
+
+      ${ReferralRole} {
+        color: rgba(0, 0, 0, 0.78);
+      }
+
+      ${ReferralLinks} {
+        border-top-color: #000000;
+      }
+
+      ${ReferralIndex} {
+        background: #000000;
+        color: ${({ $accent }) => $accent};
+      }
+    }
+  }
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.lg}) {
+    border-right: none;
+    border-bottom: 3px solid ${({ theme }) => theme.colors.border};
+
+    &:last-child {
+      border-bottom: none;
+    }
   }
 `
 
@@ -718,22 +774,36 @@ export default function Contact() {
             <ReferralsOrg>Uncommon.org</ReferralsOrg>
           </ReferralsHeader>
           <ReferralsGrid>
-            {referrals.map(refItem => (
-              <ReferralCard key={refItem.id}>
-                <ReferralName>{refItem.name}</ReferralName>
-                <ReferralRole>{refItem.role}</ReferralRole>
-                <ReferralLinks>
-                  <ReferralLink href={`mailto:${refItem.email}`}>
-                    <FiMail size={12} aria-hidden="true" />
-                    {refItem.email}
-                  </ReferralLink>
-                  <ReferralLink href={`tel:${refItem.phone.replace(/\s+/g, '')}`}>
-                    <FiPhone size={12} aria-hidden="true" />
-                    {refItem.phone}
-                  </ReferralLink>
-                </ReferralLinks>
-              </ReferralCard>
-            ))}
+            {referrals.map((refItem, idx) => {
+              const palette = REFERRAL_PALETTE[idx % REFERRAL_PALETTE.length]
+              return (
+                <ReferralCard
+                  key={refItem.id}
+                  $restBg={palette.restBg}
+                  $accent={palette.accent}
+                  $hoverFg={palette.fg}
+                  $isMono={isMonoTheme}
+                >
+                  <ReferralTopRow>
+                    <ReferralName>{refItem.name}</ReferralName>
+                    <ReferralIndex $accent={palette.accent}>
+                      {String(idx + 1).padStart(2, '0')}
+                    </ReferralIndex>
+                  </ReferralTopRow>
+                  <ReferralRole>{refItem.role}</ReferralRole>
+                  <ReferralLinks>
+                    <ReferralLink href={`mailto:${refItem.email}`}>
+                      <FiMail size={12} aria-hidden="true" />
+                      {refItem.email}
+                    </ReferralLink>
+                    <ReferralLink href={`tel:${refItem.phone.replace(/\s+/g, '')}`}>
+                      <FiPhone size={12} aria-hidden="true" />
+                      {refItem.phone}
+                    </ReferralLink>
+                  </ReferralLinks>
+                </ReferralCard>
+              )
+            })}
           </ReferralsGrid>
         </ReferralsBlock>
       </Container>

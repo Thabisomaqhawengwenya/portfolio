@@ -104,10 +104,15 @@ export interface HeroContent {
 }
 
 /* ─── GitHub Stats ─── */
+export type GitHubSyncStatus = 'live' | 'cached' | 'partial' | 'rate-limited' | 'offline'
+
 export interface GitHubStats {
-  projectCount: number   // total public repositories from GitHub
-  commitCount:  number   // total authored commits from GitHub
-  lastUpdated:  number   // timestamp in milliseconds
+  projectCount: number            // total public repositories from GitHub
+  commitCount:  number            // total authored commits from GitHub
+  lastUpdated:  number            // timestamp in ms of last verified live fetch
+  username?:    string            // GitHub login these metrics belong to
+  status?:      GitHubSyncStatus  // honest runtime sync status
+  error?:       string            // optional failure reason
 }
 
 /* ─── Section Visibility ─── */

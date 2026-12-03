@@ -10,6 +10,9 @@ import {
   getCachedGitHubStats,
   DEFAULT_GITHUB_STATS,
   extractGitHubUsername,
+  GITHUB_STATS_EVENT,
+  GITHUB_STATS_STORAGE_KEY,
+  formatRelativeSyncTime,
 } from '../../services/githubService'
 import {
   subscribeToAnalytics,
@@ -58,7 +61,9 @@ export default function Overview() {
   const [gaReady, setGaReady] = useState(false)
   const [analyticsSummary, setAnalyticsSummary] = useState<AnalyticsSummary>(DEFAULT_ANALYTICS_SUMMARY)
   const [refreshingAnalytics, setRefreshingAnalytics] = useState(false)
-  const [ghStats, setGhStats] = useState<GitHubStats>(() => getCachedGitHubStats() || DEFAULT_GITHUB_STATS)
+  const [ghStats, setGhStats] = useState<GitHubStats>(
+    () => getCachedGitHubStats(extractGitHubUsername(settings.githubUrl)) || DEFAULT_GITHUB_STATS,
+  )
   const [syncingGh, setSyncingGh] = useState(false)
 
   useEffect(() => {
@@ -80,17 +85,59 @@ export default function Overview() {
   }, [])
 
   useEffect(() => {
+    let active = true
     const username = extractGitHubUsername(settings.githubUrl)
-    getOrUpdateGitHubStats(username).then(setGhStats)
+
+    getOrUpdateGitHubStats(username).then(stats => {
+      if (active) setGhStats(stats)
+    })
+
+    const onStatsEvent = (e: Event) => {
+      const detail = (e as CustomEvent<GitHubStats>).detail
+      if (!detail || !active) return
+      if (!detail.username || detail.username.toLowerCase() === username.toLowerCase()) {
+        setGhStats(detail)
+      }
+    }
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== GITHUB_STATS_STORAGE_KEY || !active) return
+      const updated = getCachedGitHubStats(username)
+      if (updated) setGhStats(updated)
+    }
+
+    window.addEventListener(GITHUB_STATS_EVENT, onStatsEvent)
+    window.addEventListener('storage', onStorage)
+
+    return () => {
+      active = false
+      window.removeEventListener(GITHUB_STATS_EVENT, onStatsEvent)
+      window.removeEventListener('storage', onStorage)
+    }
   }, [settings.githubUrl])
 
   const handleManualSync = async () => {
     setSyncingGh(true)
-    const username = extractGitHubUsername(settings.githubUrl)
-    const updated = await getOrUpdateGitHubStats(username, true)
-    setGhStats(updated)
-    setSyncingGh(false)
+    try {
+      const username = extractGitHubUsername(settings.githubUrl)
+      const updated = await getOrUpdateGitHubStats(username, true)
+      setGhStats(updated)
+    } finally {
+      setSyncingGh(false)
+    }
   }
+
+  const ghStatusText = syncingGh
+    ? 'Syncing…'
+    : ghStats.status === 'live'
+      ? 'Live'
+      : ghStats.status === 'cached'
+        ? 'Cached'
+        : ghStats.status === 'partial'
+          ? 'Partial'
+          : ghStats.status === 'rate-limited'
+            ? 'Rate Limited'
+            : 'Offline'
 
   const stats = [
     { label:'Sections Active', value:`${activeSectionsCount}/9`, icon:<FiSliders/>, color:'#FFE500', to:'/admin/sections' },
@@ -125,7 +172,7 @@ export default function Overview() {
       {/* GitHub Sync Status */}
       <AnalyticsCard>
         <AnalyticsHead>
-          <AnalyticsLabel>GitHub Automation (12h Sync)</AnalyticsLabel>
+          <AnalyticsLabel>GitHub Live Sync (15m Auto)</AnalyticsLabel>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <ActionButton
               onClick={handleManualSync}
@@ -146,13 +193,17 @@ export default function Overview() {
             <ALabel>Authored Commits</ALabel>
           </AMetric>
           <AMetric>
-            <AValue>{syncingGh ? 'Syncing…' : 'Active'}</AValue>
-            <ALabel>12h Cycle Status</ALabel>
+            <AValue>{ghStatusText}</AValue>
+            <ALabel>Sync Status</ALabel>
           </AMetric>
         </AnalyticsBody>
         <AnalyticsNote>
-          Auto-synced from GitHub account <strong>@{extractGitHubUsername(settings.githubUrl)}</strong> every 12 hours.
-          {ghStats.lastUpdated > 0 && ` Last updated: ${new Date(ghStats.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`}
+          Auto-synced from GitHub account <strong>@{extractGitHubUsername(settings.githubUrl)}</strong> every 15 minutes.{' '}
+          {ghStats.error
+            ? `${ghStats.error}.`
+            : ghStats.lastUpdated > 0
+              ? `${formatRelativeSyncTime(ghStats.lastUpdated)} (${new Date(ghStats.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}).`
+              : 'Waiting for first live sync.'}
         </AnalyticsNote>
       </AnalyticsCard>
 

@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, type ReactNode } from 'react'
-import styled from 'styled-components'
+import styled, { keyframes } from 'styled-components'
+import { FiRefreshCw } from 'react-icons/fi'
 import {
   motion,
   useInView,
@@ -15,6 +16,7 @@ import { Container, Section, SectionHeader, SectionEyebrow, SectionTitle } from 
 import { SectionDoodles } from '../SectionsBackdrop'
 import { fadeUp, staggerContainer, staggerItem } from '../../styles/animations'
 import { usePublicData } from '../../styles/PublicDataContext'
+import { extractGitHubUsername, formatRelativeSyncTime } from '../../services/githubService'
 
 /* ─── Highlight Palette (Matches Reference Image 1) ─── */
 type HighlightTone = 'yellow' | 'pink' | 'cyan' | 'mint'
@@ -131,6 +133,7 @@ const StatValue = styled.p`
   letter-spacing: -0.03em;
   line-height: 1;
   margin-bottom: ${({ theme }) => theme.spacing['1']};
+  font-variant-numeric: tabular-nums;
   word-break: break-word;
 `
 
@@ -213,35 +216,36 @@ function ScrollHighlight({
 }
 
 /* ─── Count-up hook ─── */
-function useCountUp(target: number, duration: number, active: boolean) {
+function useCountUp(target: number, duration: number, active: boolean, reducedMotion: boolean) {
   const motionVal = useMotionValue(0)
   const rounded   = useTransform(motionVal, v => Math.round(v))
   const [display, setDisplay] = useState(0)
 
   useEffect(() => {
-    if (!active) return
+    if (reducedMotion || !active) return
     const controls = animate(motionVal, target, {
       duration,
       ease: [0.16, 1, 0.3, 1],
     })
     const unsub = rounded.on('change', v => setDisplay(v))
     return () => { controls.stop(); unsub() }
-  }, [active, target, duration, motionVal, rounded])
+  }, [active, target, duration, motionVal, rounded, reducedMotion])
 
-  return display
+  return reducedMotion ? target : display
 }
 
 /* ─── Animated stat cell ─── */
 interface StatProps {
-  label:    string
-  value:    string | number   // string = static (location, ∞), number = animates
-  suffix?:  string
-  active:   boolean
+  label:         string
+  value:         string | number   // string = static (location, ∞), number = animates
+  suffix?:       string
+  active:        boolean
+  reducedMotion: boolean
 }
 
-function AnimatedStat({ label, value, suffix = '', active }: StatProps) {
+function AnimatedStat({ label, value, suffix = '', active, reducedMotion }: StatProps) {
   const isNumber = typeof value === 'number'
-  const count = useCountUp(isNumber ? value : 0, 2, active && isNumber)
+  const count = useCountUp(isNumber ? value : 0, 2, active && isNumber, reducedMotion)
 
   return (
     <StatCell variants={staggerItem}>
@@ -253,6 +257,16 @@ function AnimatedStat({ label, value, suffix = '', active }: StatProps) {
   )
 }
 
+const pulseDot = keyframes`
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.25); opacity: 0.65; }
+`
+
+const spinIcon = keyframes`
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+`
+
 const SyncMeta = styled(motion.div)`
   padding: 0.75rem 1.25rem;
   background: ${({ theme }) => theme.colors.surface};
@@ -261,26 +275,103 @@ const SyncMeta = styled(motion.div)`
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.65rem;
   font-family: ${({ theme }) => theme.typography.fontMono};
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: ${({ theme }) => theme.colors.textFaint};
   text-transform: uppercase;
   letter-spacing: 0.08em;
+`
 
-  .sync-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
+const SyncGroup = styled.div`
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+`
+
+const SyncDot = styled.span<{ $color: string; $pulse?: boolean }>`
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: ${({ $color }) => $color};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  display: inline-block;
+  flex-shrink: 0;
+  animation: ${({ $pulse }) => ($pulse ? pulseDot : 'none')} 1.8s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`
+
+const SyncAccountLink = styled.a`
+  color: ${({ theme }) => theme.colors.textMuted};
+  text-decoration: none;
+  font-weight: ${({ theme }) => theme.typography.weights.bold};
+  border-bottom: 1px dashed ${({ theme }) => theme.colors.borderSubtle};
+  transition: color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    color: ${({ theme }) => theme.colors.text};
+    border-bottom-color: ${({ theme }) => theme.colors.text};
   }
 
-  span.dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.text};
+    outline-offset: 2px;
+  }
+`
+
+const SyncRight = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+`
+
+const SyncButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 2px solid ${({ theme }) => theme.colors.border};
+  background: transparent;
+  padding: 0.22rem 0.55rem;
+  font-family: ${({ theme }) => theme.typography.fontMono};
+  font-size: 0.65rem;
+  font-weight: ${({ theme }) => theme.typography.weights.bold};
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: ${({ theme }) => theme.colors.text};
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+
+  &:hover:not(:disabled) {
     background: ${({ theme }) => theme.colors.primary};
-    border: 1px solid ${({ theme }) => theme.colors.border};
-    display: inline-block;
+    color: ${({ theme }) => theme.accentText ?? theme.colors.text};
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.text};
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+`
+
+const SpinWrap = styled.span<{ $spinning: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  animation: ${({ $spinning }) => ($spinning ? spinIcon : 'none')} 0.85s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 `
 
@@ -290,6 +381,12 @@ export default function About() {
   const bioRef = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { once: true, margin: '-80px' })
   const prefersReducedMotion = Boolean(useReducedMotion())
+  const [nowTick, setNowTick] = useState(() => Date.now())
+
+  useEffect(() => {
+    const id = setInterval(() => setNowTick(Date.now()), 60_000)
+    return () => clearInterval(id)
+  }, [])
 
   const { scrollYProgress } = useScroll({
     target: bioRef,
@@ -302,10 +399,30 @@ export default function About() {
     restDelta: 0.001,
   })
 
-  const { settings, githubStats } = usePublicData()
+  const { settings, githubStats, syncingGitHub, refreshGitHubStats } = usePublicData()
   const userLocation = settings.location || 'Zimbabwe'
-  const projectCount = githubStats?.projectCount || 94
-  const commitCount  = githubStats?.commitCount || 312
+  const projectCount = githubStats?.projectCount || 102
+  const commitCount  = githubStats?.commitCount || 544
+  const ghUsername   = githubStats?.username || extractGitHubUsername(settings.githubUrl)
+
+  const syncStatus = githubStats?.status ?? 'offline'
+  const syncLabel = syncingGitHub
+    ? 'Syncing GitHub…'
+    : syncStatus === 'live'
+      ? 'Live GitHub Sync'
+      : syncStatus === 'cached' || syncStatus === 'partial'
+        ? 'GitHub Synced'
+        : syncStatus === 'rate-limited'
+          ? 'GitHub Rate Limited'
+          : 'GitHub Offline'
+  const syncDotColor = syncingGitHub
+    ? '#FFDC26'
+    : syncStatus === 'live' || syncStatus === 'cached' || syncStatus === 'partial'
+      ? '#00C853'
+      : syncStatus === 'rate-limited'
+        ? '#FF9800'
+        : '#EF4444'
+  const shouldPulse = syncingGitHub || syncStatus === 'live' || syncStatus === 'cached' || syncStatus === 'partial'
 
   const totalHighlights = 11
 
@@ -472,6 +589,7 @@ export default function About() {
                 value={projectCount}
                 suffix="+"
                 active={inView}
+                reducedMotion={prefersReducedMotion}
               />
 
               {/* Location — static string */}
@@ -479,6 +597,7 @@ export default function About() {
                 label="Location"
                 value={userLocation}
                 active={inView}
+                reducedMotion={prefersReducedMotion}
               />
 
               {/* Commits — count up to real number of GitHub commits */}
@@ -487,6 +606,7 @@ export default function About() {
                 value={commitCount}
                 suffix="+"
                 active={inView}
+                reducedMotion={prefersReducedMotion}
               />
 
               {/* Started — count up to 2025 */}
@@ -494,6 +614,7 @@ export default function About() {
                 label="Started"
                 value={2025}
                 active={inView}
+                reducedMotion={prefersReducedMotion}
               />
             </StatsGrid>
 
@@ -506,11 +627,36 @@ export default function About() {
             </QuoteBlock>
 
             <SyncMeta variants={fadeUp} initial="hidden" animate={inView ? 'visible' : 'hidden'}>
-              <span className="sync-status">
-                <span className="dot" />
-                Live GitHub Sync
-              </span>
-              <span>Updated every 12h</span>
+              <SyncGroup>
+                <SyncDot $color={syncDotColor} $pulse={shouldPulse} aria-hidden="true" />
+                <span aria-live="polite">{syncLabel}</span>
+                <SyncAccountLink
+                  href={settings.githubUrl || `https://github.com/${ghUsername}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  @{ghUsername}
+                </SyncAccountLink>
+              </SyncGroup>
+
+              <SyncRight>
+                <span>
+                  {githubStats?.error
+                    ? githubStats.error
+                    : formatRelativeSyncTime(githubStats?.lastUpdated ?? 0, nowTick)}
+                </span>
+                <SyncButton
+                  type="button"
+                  onClick={refreshGitHubStats}
+                  disabled={syncingGitHub}
+                  aria-label="Refresh live GitHub stats"
+                >
+                  <SpinWrap $spinning={syncingGitHub} aria-hidden="true">
+                    <FiRefreshCw size={11} />
+                  </SpinWrap>
+                  {syncingGitHub ? 'Syncing' : 'Sync'}
+                </SyncButton>
+              </SyncRight>
             </SyncMeta>
           </AboutRight>
         </AboutGrid>

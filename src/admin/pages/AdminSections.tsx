@@ -328,7 +328,7 @@ const SECTION_DEFINITIONS: SectionItemDef[] = [
     key: 'about',
     title: 'About Me & GitHub Stats',
     anchor: '#about',
-    description: 'Personal narrative, location badge (Bulawayo, Zimbabwe), and live 12-hour synchronized GitHub metrics.',
+    description: 'Personal narrative, location badge (Bulawayo, Zimbabwe), and live 15-minute synchronized GitHub metrics.',
     icon: <FiUser />,
   },
   {

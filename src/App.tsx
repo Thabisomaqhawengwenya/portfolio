@@ -12,6 +12,7 @@ import { recordPageView } from './services/analyticsService'
 import Navbar   from './components/Navbar'
 import Hero     from './components/Hero'
 import About    from './components/About'
+import SectionsBackdrop from './components/SectionsBackdrop'
 import Journey  from './components/Journey'
 import Skills   from './components/Skills'
 import Projects from './components/Projects'
@@ -119,13 +120,15 @@ function PortfolioApp() {
       <Navbar />
       <main id="main-content">
         {sectionVisibility.hero && <Hero />}
-        {sectionVisibility.about && <About />}
-        {sectionVisibility.journey && <Journey />}
-        {sectionVisibility.skills && <Skills />}
-        {sectionVisibility.projects && <Projects />}
-        {sectionVisibility.certificates && <Certificates />}
-        {sectionVisibility.faq && <FAQ />}
-        {sectionVisibility.contact && <Contact />}
+        <SectionsBackdrop>
+          {sectionVisibility.about && <About />}
+          {sectionVisibility.journey && <Journey />}
+          {sectionVisibility.skills && <Skills />}
+          {sectionVisibility.projects && <Projects />}
+          {sectionVisibility.certificates && <Certificates />}
+          {sectionVisibility.faq && <FAQ />}
+          {sectionVisibility.contact && <Contact />}
+        </SectionsBackdrop>
       </main>
       <Footer />
     </ThemeProvider>

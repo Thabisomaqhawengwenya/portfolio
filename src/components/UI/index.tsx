@@ -9,6 +9,7 @@ export const popTap    = { scale: 0.93, y: 1  } as const
 /* ─── Container ─── */
 export const Container = styled.div`
   position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;

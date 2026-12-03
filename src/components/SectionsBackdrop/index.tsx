@@ -1,20 +1,15 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
+  useState,
+  type MutableRefObject,
   type ReactNode,
 } from 'react'
-import styled, { keyframes } from 'styled-components'
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-  useReducedMotion,
-} from 'framer-motion'
+import styled from 'styled-components'
+import { useReducedMotion } from 'framer-motion'
 import { useAccent } from '../../styles/ThemeContext'
 
 /* ─────────────────────────────────────────────────────────────
@@ -48,88 +43,106 @@ export type SectionDoodleVariant =
 interface ShapeSpec {
   id:       string
   kind:     ShapeKind
-  top:      string
-  left?:    string
-  right?:   string
+  xPct:     number
+  yPct:     number
   size:     number
   rotate:   number
+  vx:       number
+  vy:       number
+  vRot:     number
+  waveAmp:  number
+  waveFreq: number
+  phase:    number
   accent:   string
   ring?:    boolean
-  floatSec: number
-  floatDel: number
 }
 
+interface PointerState {
+  x:      number
+  y:      number
+  active: boolean
+}
+
+/* 18 shapes continuously roaming across the entire post-Hero canvas */
 const BACKDROP_SHAPES: ShapeSpec[] = [
-  { id: 's-01', kind: 'code',     top: '3%',   left:  '2.2%', size: 50, rotate: -10, accent: '#62D8F9', ring: true,  floatSec: 7.2, floatDel: 0.0 },
-  { id: 's-02', kind: 'database', top: '6%',   right: '2.4%', size: 46, rotate: 8,   accent: '#FFDC26',              floatSec: 6.4, floatDel: 0.8 },
-  { id: 's-03', kind: 'braces',   top: '13%',  left:  '3.4%', size: 44, rotate: 6,   accent: '#A6ECD3',              floatSec: 8.0, floatDel: 1.4 },
-  { id: 's-04', kind: 'cpu',      top: '18%',  right: '2.0%', size: 50, rotate: -12, accent: '#62D8F9', ring: true,  floatSec: 7.5, floatDel: 0.4 },
-  { id: 's-05', kind: 'browser',  top: '25%',  left:  '1.8%', size: 56, rotate: -6,  accent: '#FFDC26',              floatSec: 6.8, floatDel: 1.9 },
-  { id: 's-06', kind: 'git',      top: '31%',  right: '3.2%', size: 46, rotate: 11,  accent: '#A6ECD3',              floatSec: 7.8, floatDel: 0.5 },
-  { id: 's-07', kind: 'terminal', top: '38%',  left:  '2.6%', size: 48, rotate: 9,   accent: '#FF689B',              floatSec: 6.2, floatDel: 1.1 },
-  { id: 's-08', kind: 'api',      top: '44%',  right: '2.2%', size: 52, rotate: -8,  accent: '#FFDC26', ring: true,  floatSec: 7.4, floatDel: 2.0 },
-  { id: 's-09', kind: 'layers',   top: '51%',  left:  '2.0%', size: 48, rotate: -11, accent: '#A6ECD3',              floatSec: 8.2, floatDel: 0.3 },
-  { id: 's-10', kind: 'keycap',   top: '57%',  right: '2.6%', size: 50, rotate: 7,   accent: '#62D8F9',              floatSec: 6.9, floatDel: 1.5 },
-  { id: 's-11', kind: 'bug',      top: '64%',  left:  '3.2%', size: 46, rotate: -7,  accent: '#FFDC26',              floatSec: 7.1, floatDel: 0.9 },
-  { id: 's-12', kind: 'folder',   top: '70%',  right: '2.4%', size: 48, rotate: 10,  accent: '#A6ECD3', ring: true,  floatSec: 7.9, floatDel: 1.7 },
-  { id: 's-13', kind: 'nodes',    top: '77%',  left:  '2.2%', size: 48, rotate: -9,  accent: '#62D8F9',              floatSec: 6.6, floatDel: 0.2 },
-  { id: 's-14', kind: 'cursor',   top: '83%',  right: '2.6%', size: 46, rotate: 8,   accent: '#FF689B',              floatSec: 7.3, floatDel: 1.2 },
-  { id: 's-15', kind: 'browser',  top: '90%',  left:  '2.0%', size: 54, rotate: 6,   accent: '#A6ECD3',              floatSec: 8.1, floatDel: 0.6 },
-  { id: 's-16', kind: 'terminal', top: '95%',  right: '2.2%', size: 48, rotate: -10, accent: '#62D8F9', ring: true,  floatSec: 6.7, floatDel: 1.8 },
+  { id: 's-01', kind: 'code',     xPct: 8,  yPct: 3,  size: 50, rotate: -10, vx:  24, vy:  7, vRot:  4.2, waveAmp: 10, waveFreq: 0.45, phase: 0.2, accent: '#62D8F9', ring: true },
+  { id: 's-02', kind: 'database', xPct: 82, yPct: 7,  size: 46, rotate: 8,   vx: -20, vy:  6, vRot: -3.5, waveAmp:  9, waveFreq: 0.52, phase: 1.1, accent: '#FFDC26' },
+  { id: 's-03', kind: 'braces',   xPct: 34, yPct: 12, size: 44, rotate: 6,   vx:  28, vy: -8, vRot:  5.0, waveAmp: 12, waveFreq: 0.40, phase: 2.0, accent: '#A6ECD3' },
+  { id: 's-04', kind: 'cpu',      xPct: 91, yPct: 17, size: 50, rotate: -12, vx: -26, vy:  9, vRot: -4.8, waveAmp: 11, waveFreq: 0.60, phase: 0.7, accent: '#62D8F9', ring: true },
+  { id: 's-05', kind: 'browser',  xPct: 16, yPct: 23, size: 54, rotate: -6,  vx:  19, vy: -7, vRot:  2.8, waveAmp:  8, waveFreq: 0.38, phase: 1.8, accent: '#FFDC26' },
+  { id: 's-06', kind: 'git',      xPct: 68, yPct: 28, size: 46, rotate: 11,  vx: -23, vy:  8, vRot: -5.4, waveAmp: 13, waveFreq: 0.55, phase: 2.9, accent: '#A6ECD3' },
+  { id: 's-07', kind: 'terminal', xPct: 48, yPct: 34, size: 48, rotate: 9,   vx:  31, vy: -6, vRot:  3.9, waveAmp: 10, waveFreq: 0.48, phase: 0.4, accent: '#FF689B' },
+  { id: 's-08', kind: 'api',      xPct: 87, yPct: 40, size: 52, rotate: -8,  vx: -22, vy: 10, vRot: -3.1, waveAmp: 14, waveFreq: 0.64, phase: 1.5, accent: '#FFDC26', ring: true },
+  { id: 's-09', kind: 'layers',   xPct: 12, yPct: 46, size: 48, rotate: -11, vx:  25, vy: -9, vRot:  4.6, waveAmp:  9, waveFreq: 0.42, phase: 2.5, accent: '#A6ECD3' },
+  { id: 's-10', kind: 'keycap',   xPct: 62, yPct: 52, size: 50, rotate: 7,   vx: -29, vy:  7, vRot: -4.0, waveAmp: 11, waveFreq: 0.50, phase: 0.9, accent: '#62D8F9' },
+  { id: 's-11', kind: 'bug',      xPct: 27, yPct: 58, size: 46, rotate: -7,  vx:  21, vy: 11, vRot:  5.6, waveAmp: 12, waveFreq: 0.70, phase: 3.1, accent: '#FFDC26' },
+  { id: 's-12', kind: 'folder',   xPct: 94, yPct: 63, size: 48, rotate: 10,  vx: -18, vy: -8, vRot: -2.9, waveAmp:  8, waveFreq: 0.36, phase: 1.3, accent: '#A6ECD3', ring: true },
+  { id: 's-13', kind: 'nodes',    xPct: 41, yPct: 69, size: 48, rotate: -9,  vx:  27, vy:  6, vRot:  3.7, waveAmp: 13, waveFreq: 0.58, phase: 2.2, accent: '#62D8F9' },
+  { id: 's-14', kind: 'cursor',   xPct: 76, yPct: 74, size: 46, rotate: 8,   vx: -32, vy: -9, vRot: -5.2, waveAmp: 10, waveFreq: 0.66, phase: 0.5, accent: '#FF689B' },
+  { id: 's-15', kind: 'browser',  xPct: 14, yPct: 80, size: 52, rotate: 6,   vx:  22, vy:  8, vRot:  3.0, waveAmp:  9, waveFreq: 0.44, phase: 1.9, accent: '#A6ECD3' },
+  { id: 's-16', kind: 'terminal', xPct: 56, yPct: 86, size: 48, rotate: -10, vx: -25, vy: -7, vRot: -4.4, waveAmp: 12, waveFreq: 0.53, phase: 2.8, accent: '#62D8F9', ring: true },
+  { id: 's-17', kind: 'cpu',      xPct: 88, yPct: 91, size: 48, rotate: 14,  vx: -21, vy:  9, vRot:  4.9, waveAmp: 11, waveFreq: 0.62, phase: 0.8, accent: '#FFDC26' },
+  { id: 's-18', kind: 'code',     xPct: 24, yPct: 96, size: 46, rotate: -8,  vx:  29, vy: -6, vRot: -3.6, waveAmp:  8, waveFreq: 0.47, phase: 2.1, accent: '#FF689B' },
 ]
 
-/* Curated header-zone constellations inside each post-Hero section */
+/* Full-width roaming constellations gliding right behind section titles and headers */
 const SECTION_CONSTELLATIONS: Record<SectionDoodleVariant, ShapeSpec[]> = {
   about: [
-    { id: 'ab-1', kind: 'code',     top: '4px',   right: '28%', size: 54, rotate: -9,  accent: '#FFDC26', ring: true, floatSec: 7.0, floatDel: 0.1 },
-    { id: 'ab-2', kind: 'layers',   top: '84px',  right: '18%', size: 46, rotate: 11,  accent: '#62D8F9',             floatSec: 6.4, floatDel: 0.9 },
-    { id: 'ab-3', kind: 'keycap',   top: '18px',  right: '5%',  size: 50, rotate: -6,  accent: '#A6ECD3',             floatSec: 7.8, floatDel: 1.5 },
-    { id: 'ab-4', kind: 'braces',   top: '112px', right: '2%',  size: 44, rotate: 14,  accent: '#FF689B',             floatSec: 6.9, floatDel: 0.4 },
+    { id: 'ab-1', kind: 'code',     xPct: 8,  yPct: 26, size: 52, rotate: -9,  vx:  24, vy:  7, vRot:  4.2, waveAmp:  8, waveFreq: 0.48, phase: 0.2, accent: '#FFDC26', ring: true },
+    { id: 'ab-2', kind: 'layers',   xPct: 28, yPct: 58, size: 46, rotate: 11,  vx: -20, vy: -8, vRot: -3.8, waveAmp: 10, waveFreq: 0.55, phase: 1.3, accent: '#62D8F9' },
+    { id: 'ab-3', kind: 'keycap',   xPct: 50, yPct: 20, size: 48, rotate: -6,  vx:  28, vy:  9, vRot:  3.1, waveAmp:  7, waveFreq: 0.42, phase: 2.4, accent: '#A6ECD3' },
+    { id: 'ab-4', kind: 'braces',   xPct: 72, yPct: 62, size: 44, rotate: 14,  vx: -26, vy:  6, vRot: -5.0, waveAmp:  9, waveFreq: 0.62, phase: 0.8, accent: '#FF689B' },
+    { id: 'ab-5', kind: 'nodes',    xPct: 89, yPct: 34, size: 48, rotate: -11, vx: -19, vy: -7, vRot:  4.5, waveAmp: 11, waveFreq: 0.50, phase: 1.9, accent: '#62D8F9', ring: true },
   ],
   journey: [
-    { id: 'jn-1', kind: 'git',      top: '6px',   right: '27%', size: 52, rotate: -8,  accent: '#FFDC26', ring: true, floatSec: 7.3, floatDel: 0.2 },
-    { id: 'jn-2', kind: 'terminal', top: '98px',  right: '16%', size: 48, rotate: 9,   accent: '#62D8F9',             floatSec: 6.5, floatDel: 1.1 },
-    { id: 'jn-3', kind: 'folder',   top: '14px',  right: '4%',  size: 50, rotate: -11, accent: '#A6ECD3',             floatSec: 7.6, floatDel: 0.6 },
-    { id: 'jn-4', kind: 'nodes',    top: '118px', right: '2%',  size: 46, rotate: 12,  accent: '#FFDC26', ring: true, floatSec: 8.1, floatDel: 1.7 },
+    { id: 'jn-1', kind: 'git',      xPct: 10, yPct: 30, size: 50, rotate: -8,  vx:  22, vy:  8, vRot: -3.6, waveAmp:  9, waveFreq: 0.44, phase: 0.5, accent: '#FFDC26', ring: true },
+    { id: 'jn-2', kind: 'terminal', xPct: 31, yPct: 64, size: 46, rotate: 9,   vx:  29, vy: -7, vRot:  4.4, waveAmp:  8, waveFreq: 0.58, phase: 1.6, accent: '#62D8F9' },
+    { id: 'jn-3', kind: 'folder',   xPct: 52, yPct: 22, size: 48, rotate: -11, vx: -23, vy:  9, vRot: -4.1, waveAmp: 10, waveFreq: 0.51, phase: 2.7, accent: '#A6ECD3' },
+    { id: 'jn-4', kind: 'nodes',    xPct: 73, yPct: 56, size: 46, rotate: 12,  vx: -27, vy: -6, vRot:  5.2, waveAmp:  7, waveFreq: 0.65, phase: 0.9, accent: '#FFDC26', ring: true },
+    { id: 'jn-5', kind: 'cursor',   xPct: 88, yPct: 28, size: 44, rotate: -7,  vx:  19, vy:  7, vRot: -3.2, waveAmp: 11, waveFreq: 0.47, phase: 2.0, accent: '#FF689B' },
   ],
   skills: [
-    { id: 'sk-1', kind: 'cpu',      top: '2px',   right: '26%', size: 54, rotate: -10, accent: '#62D8F9', ring: true, floatSec: 6.8, floatDel: 0.3 },
-    { id: 'sk-2', kind: 'database', top: '86px',  right: '15%', size: 48, rotate: 8,   accent: '#A6ECD3',             floatSec: 7.4, floatDel: 1.2 },
-    { id: 'sk-3', kind: 'api',      top: '12px',  right: '3%',  size: 52, rotate: 10,  accent: '#FFDC26',             floatSec: 6.3, floatDel: 0.7 },
-    { id: 'sk-4', kind: 'bug',      top: '104px', right: '1%',  size: 44, rotate: -12, accent: '#FF689B',             floatSec: 7.9, floatDel: 1.8 },
+    { id: 'sk-1', kind: 'cpu',      xPct: 9,  yPct: 24, size: 52, rotate: -10, vx: -21, vy:  8, vRot:  4.0, waveAmp:  9, waveFreq: 0.52, phase: 0.4, accent: '#62D8F9', ring: true },
+    { id: 'sk-2', kind: 'database', xPct: 27, yPct: 60, size: 46, rotate: 8,   vx:  26, vy: -9, vRot: -3.4, waveAmp:  8, waveFreq: 0.46, phase: 1.5, accent: '#A6ECD3' },
+    { id: 'sk-3', kind: 'api',      xPct: 49, yPct: 26, size: 50, rotate: 10,  vx: -28, vy:  7, vRot:  4.8, waveAmp: 10, waveFreq: 0.60, phase: 2.6, accent: '#FFDC26' },
+    { id: 'sk-4', kind: 'bug',      xPct: 69, yPct: 64, size: 44, rotate: -12, vx:  21, vy: -6, vRot: -5.5, waveAmp:  9, waveFreq: 0.68, phase: 1.0, accent: '#FF689B' },
+    { id: 'sk-5', kind: 'braces',   xPct: 88, yPct: 32, size: 46, rotate: 7,   vx: -24, vy:  8, vRot:  3.6, waveAmp:  8, waveFreq: 0.41, phase: 2.1, accent: '#62D8F9' },
   ],
   projects: [
-    { id: 'pr-1', kind: 'browser',  top: '0px',   right: '27%', size: 58, rotate: -7,  accent: '#FFDC26', ring: true, floatSec: 7.1, floatDel: 0.0 },
-    { id: 'pr-2', kind: 'cursor',   top: '88px',  right: '17%', size: 46, rotate: 12,  accent: '#62D8F9',             floatSec: 6.6, floatDel: 1.0 },
-    { id: 'pr-3', kind: 'code',     top: '16px',  right: '4%',  size: 50, rotate: 9,   accent: '#A6ECD3',             floatSec: 7.7, floatDel: 1.6 },
-    { id: 'pr-4', kind: 'layers',   top: '102px', right: '2%',  size: 46, rotate: -10, accent: '#FF689B',             floatSec: 6.9, floatDel: 0.5 },
+    { id: 'pr-1', kind: 'browser',  xPct: 7,  yPct: 22, size: 54, rotate: -7,  vx:  25, vy:  6, vRot:  3.3, waveAmp:  8, waveFreq: 0.45, phase: 0.1, accent: '#FFDC26', ring: true },
+    { id: 'pr-2', kind: 'cursor',   xPct: 29, yPct: 60, size: 44, rotate: 12,  vx: -22, vy: -8, vRot: -4.9, waveAmp: 10, waveFreq: 0.57, phase: 1.4, accent: '#62D8F9' },
+    { id: 'pr-3', kind: 'code',     xPct: 48, yPct: 28, size: 48, rotate: 9,   vx:  30, vy:  8, vRot:  4.1, waveAmp:  9, waveFreq: 0.49, phase: 2.3, accent: '#A6ECD3' },
+    { id: 'pr-4', kind: 'layers',   xPct: 71, yPct: 58, size: 46, rotate: -10, vx: -27, vy: -7, vRot: -3.7, waveAmp: 11, waveFreq: 0.63, phase: 0.7, accent: '#FF689B' },
+    { id: 'pr-5', kind: 'git',      xPct: 90, yPct: 26, size: 46, rotate: 11,  vx:  20, vy:  9, vRot:  4.6, waveAmp:  8, waveFreq: 0.53, phase: 1.8, accent: '#FFDC26' },
   ],
   certificates: [
-    { id: 'ct-1', kind: 'keycap',   top: '4px',   right: '26%', size: 50, rotate: -8,  accent: '#A6ECD3', ring: true, floatSec: 7.4, floatDel: 0.4 },
-    { id: 'ct-2', kind: 'git',      top: '86px',  right: '15%', size: 46, rotate: 10,  accent: '#FFDC26',             floatSec: 6.7, floatDel: 1.3 },
-    { id: 'ct-3', kind: 'terminal', top: '14px',  right: '3%',  size: 50, rotate: -10, accent: '#62D8F9',             floatSec: 7.9, floatDel: 0.8 },
+    { id: 'ct-1', kind: 'keycap',   xPct: 11, yPct: 26, size: 48, rotate: -8,  vx: -23, vy:  7, vRot:  3.9, waveAmp:  9, waveFreq: 0.50, phase: 0.3, accent: '#A6ECD3', ring: true },
+    { id: 'ct-2', kind: 'git',      xPct: 33, yPct: 62, size: 46, rotate: 10,  vx:  27, vy: -8, vRot: -4.3, waveAmp:  8, waveFreq: 0.56, phase: 1.7, accent: '#FFDC26' },
+    { id: 'ct-3', kind: 'terminal', xPct: 55, yPct: 22, size: 48, rotate: -10, vx: -19, vy:  9, vRot:  3.5, waveAmp: 10, waveFreq: 0.43, phase: 2.8, accent: '#62D8F9' },
+    { id: 'ct-4', kind: 'cpu',      xPct: 75, yPct: 58, size: 48, rotate: 12,  vx:  24, vy: -6, vRot: -5.1, waveAmp:  9, waveFreq: 0.64, phase: 0.9, accent: '#FF689B' },
+    { id: 'ct-5', kind: 'database', xPct: 90, yPct: 30, size: 44, rotate: -6,  vx: -28, vy:  7, vRot:  4.2, waveAmp:  8, waveFreq: 0.48, phase: 2.0, accent: '#A6ECD3' },
   ],
   faq: [
-    { id: 'fq-1', kind: 'braces',   top: '10px',  left:  '2%',  size: 46, rotate: -12, accent: '#62D8F9',             floatSec: 7.2, floatDel: 0.2 },
-    { id: 'fq-2', kind: 'bug',      top: '108px', left:  '8%',  size: 42, rotate: 10,  accent: '#FFDC26', ring: true, floatSec: 6.5, floatDel: 1.4 },
-    { id: 'fq-3', kind: 'api',      top: '12px',  right: '3%',  size: 48, rotate: 9,   accent: '#A6ECD3', ring: true, floatSec: 7.6, floatDel: 0.6 },
-    { id: 'fq-4', kind: 'cursor',   top: '106px', right: '8%',  size: 44, rotate: -10, accent: '#FF689B',             floatSec: 6.8, floatDel: 1.7 },
+    { id: 'fq-1', kind: 'braces',   xPct: 8,  yPct: 28, size: 46, rotate: -12, vx:  23, vy:  8, vRot:  4.7, waveAmp:  9, waveFreq: 0.51, phase: 0.4, accent: '#62D8F9' },
+    { id: 'fq-2', kind: 'bug',      xPct: 26, yPct: 62, size: 42, rotate: 10,  vx: -26, vy: -7, vRot: -4.2, waveAmp: 10, waveFreq: 0.61, phase: 1.5, accent: '#FFDC26', ring: true },
+    { id: 'fq-3', kind: 'folder',   xPct: 49, yPct: 24, size: 46, rotate: -8,  vx:  20, vy:  9, vRot:  3.4, waveAmp:  8, waveFreq: 0.44, phase: 2.5, accent: '#FF689B' },
+    { id: 'fq-4', kind: 'api',      xPct: 71, yPct: 58, size: 48, rotate: 9,   vx: -22, vy: -8, vRot: -3.9, waveAmp: 11, waveFreq: 0.54, phase: 0.8, accent: '#A6ECD3', ring: true },
+    { id: 'fq-5', kind: 'cursor',   xPct: 89, yPct: 26, size: 44, rotate: -10, vx:  28, vy:  6, vRot:  5.0, waveAmp:  9, waveFreq: 0.66, phase: 1.9, accent: '#FFDC26' },
   ],
   contact: [
-    { id: 'cn-1', kind: 'api',      top: '6px',   right: '26%', size: 52, rotate: -9,  accent: '#62D8F9', ring: true, floatSec: 7.0, floatDel: 0.3 },
-    { id: 'cn-2', kind: 'folder',   top: '90px',  right: '15%', size: 48, rotate: 8,   accent: '#FFDC26',             floatSec: 6.4, floatDel: 1.1 },
-    { id: 'cn-3', kind: 'nodes',    top: '12px',  right: '3%',  size: 50, rotate: -11, accent: '#A6ECD3',             floatSec: 7.8, floatDel: 0.7 },
-    { id: 'cn-4', kind: 'terminal', top: '102px', right: '2%',  size: 46, rotate: 12,  accent: '#FF689B',             floatSec: 6.9, floatDel: 1.6 },
+    { id: 'cn-1', kind: 'api',      xPct: 9,  yPct: 26, size: 50, rotate: -9,  vx:  26, vy:  7, vRot:  4.1, waveAmp:  9, waveFreq: 0.49, phase: 0.2, accent: '#62D8F9', ring: true },
+    { id: 'cn-2', kind: 'folder',   xPct: 28, yPct: 60, size: 46, rotate: 8,   vx: -21, vy: -8, vRot: -3.6, waveAmp: 10, waveFreq: 0.55, phase: 1.4, accent: '#FFDC26' },
+    { id: 'cn-3', kind: 'nodes',    xPct: 48, yPct: 22, size: 48, rotate: -11, vx:  29, vy:  8, vRot:  4.8, waveAmp:  8, waveFreq: 0.46, phase: 2.3, accent: '#A6ECD3' },
+    { id: 'cn-4', kind: 'terminal', xPct: 70, yPct: 58, size: 46, rotate: 12,  vx: -25, vy: -7, vRot: -4.4, waveAmp:  9, waveFreq: 0.61, phase: 0.9, accent: '#FF689B' },
+    { id: 'cn-5', kind: 'code',     xPct: 88, yPct: 30, size: 50, rotate: -7,  vx: -19, vy:  9, vRot:  3.8, waveAmp: 10, waveFreq: 0.52, phase: 2.1, accent: '#FFDC26', ring: true },
   ],
 }
 
 /* ─────────────────────────────────────────────────────────────
-   SHARED POINTER CONTEXT
+   SHARED POINTER CONTEXT (ZERO RE-RENDERS)
 ───────────────────────────────────────────────────────────── */
-type PointerSubscriber = (clientX: number, clientY: number, active: boolean) => void
-
 interface BackdropCtxValue {
-  subscribe:     (fn: PointerSubscriber) => () => void
+  pointerRef:    MutableRefObject<PointerState>
   strokeInk:     string
   isMono:        boolean
   reducedMotion: boolean
@@ -140,11 +153,6 @@ const BackdropContext = createContext<BackdropCtxValue | null>(null)
 /* ─────────────────────────────────────────────────────────────
    STYLED LAYERS
 ───────────────────────────────────────────────────────────── */
-const ambientBob = keyframes`
-  0%, 100% { transform: translate3d(0, 0px, 0); }
-  50%      { transform: translate3d(0, -9px, 0); }
-`
-
 const BackdropRoot = styled.div`
   position: relative;
   isolation: isolate;
@@ -159,7 +167,7 @@ const ShapesLayer = styled.div`
   overflow: hidden;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
-    display: none;
+    opacity: 0.72;
   }
 `
 
@@ -170,76 +178,68 @@ const ContentLayer = styled.div`
 
 const SectionConstellationLayer = styled.div`
   position: absolute;
-  top: 0;
+  top: -28px;
   left: 0;
   right: 0;
-  height: 210px;
-  z-index: 0;
+  height: 245px;
+  z-index: -1;
   pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
 
-  @media (max-width: 960px) {
-    display: none;
+  @media (max-width: 768px) {
+    opacity: 0.78;
   }
 `
 
-const ShapeAnchor = styled.div<{
-  $top:    string
-  $left?:  string
-  $right?: string
-}>`
+const RoamingMover = styled.div`
   position: absolute;
-  top: ${({ $top }) => $top};
-  ${({ $left }) => ($left ? `left: ${$left};` : '')}
-  ${({ $right }) => ($right ? `right: ${$right};` : '')}
+  top: 0;
+  left: 0;
   pointer-events: none;
   user-select: none;
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.xl}) {
-    opacity: 0.78;
-    transform: scale(0.86);
-  }
-`
-
-const AmbientBob = styled.div<{ $sec: number; $delay: number }>`
-  animation: ${ambientBob} ${({ $sec }) => $sec}s ease-in-out ${({ $delay }) => $delay}s infinite;
   will-change: transform;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
+  transform-origin: center center;
 `
 
-const MotionShape = styled(motion.div)`
+const ShapeInner = styled.div`
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  will-change: transform, opacity;
 `
 
-const AccentLayer = styled(motion.div)`
+const AccentLayer = styled.div`
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  opacity: 0;
+  transform: translate(3px, 3px);
+  will-change: opacity;
 `
 
-const BaseLayer = styled(motion.div)`
+const BaseLayer = styled.div<{ $restOpacity: number }>`
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  opacity: ${({ $restOpacity }) => $restOpacity};
+  will-change: opacity;
 `
 
-const OrbitRing = styled(motion.svg)`
+const OrbitRing = styled.svg`
   position: absolute;
   inset: -18%;
   width: 136%;
   height: 136%;
   pointer-events: none;
+  opacity: 0.14;
+  will-change: opacity;
 `
 
 /* ─────────────────────────────────────────────────────────────
@@ -433,136 +433,375 @@ function ShapeGraphic({
 }
 
 /* ─────────────────────────────────────────────────────────────
-   CURSOR-REACTIVE FLOATING SHAPE ITEM (60FPS MOTION VALUES)
+   60FPS ROAMING PHYSICS ENGINE (COMPOSITOR-ONLY)
 ───────────────────────────────────────────────────────────── */
-const SPRING_CFG = { stiffness: 170, damping: 18, mass: 0.6 } as const
-const PROXIMITY_RADIUS = 260
+const PROXIMITY_RADIUS = 250
+const MAX_SPEED = 95
 
-function FloatingShape({
-  spec,
+interface ParticleState {
+  spec:   ShapeSpec
+  x:      number
+  y:      number
+  homeY:  number
+  vx:     number
+  vy:     number
+  baseVy: number
+  rot:    number
+  repelX: number
+  repelY: number
+  prox:   number
+}
+
+function clampSpeed(v: number): number {
+  if (v > MAX_SPEED) return MAX_SPEED
+  if (v < -MAX_SPEED) return -MAX_SPEED
+  return v
+}
+
+function createParticles(specs: ShapeSpec[], width: number, height: number): ParticleState[] {
+  return specs.map(spec => {
+    const startX = (spec.xPct / 100) * Math.max(320, width - spec.size)
+    const startY = (spec.yPct / 100) * Math.max(60, height - spec.size)
+    return {
+      spec,
+      x:      startX,
+      y:      startY,
+      homeY:  startY,
+      vx:     spec.vx,
+      vy:     spec.vy,
+      baseVy: spec.vy,
+      rot:    spec.rotate,
+      repelX: 0,
+      repelY: 0,
+      prox:   0,
+    }
+  })
+}
+
+function RoamingField({
+  specs,
+  mode,
   strokeInk,
   isMono,
   reducedMotion,
-  subscribe,
+  pointerRef,
+  baseRestOpacity,
 }: {
-  spec:          ShapeSpec
-  strokeInk:     string
-  isMono:        boolean
-  reducedMotion: boolean
-  subscribe:     (fn: PointerSubscriber) => () => void
+  specs:           ShapeSpec[]
+  mode:            'page' | 'section'
+  strokeInk:       string
+  isMono:          boolean
+  reducedMotion:   boolean
+  pointerRef:      MutableRefObject<PointerState>
+  baseRestOpacity: number
 }) {
-  const anchorRef = useRef<HTMLDivElement>(null)
+  const fieldRef    = useRef<HTMLDivElement>(null)
+  const moverRefs   = useRef<(HTMLDivElement | null)[]>([])
+  const baseRefs    = useRef<(HTMLDivElement | null)[]>([])
+  const accentRefs  = useRef<(HTMLDivElement | null)[]>([])
+  const ringRefs    = useRef<(SVGSVGElement | null)[]>([])
+  const boundsRef   = useRef({ width: 1200, height: mode === 'section' ? 245 : 3200 })
+  const particlesRef = useRef<ParticleState[] | null>(null)
 
-  const targetX    = useMotionValue(0)
-  const targetY    = useMotionValue(0)
-  const targetRot  = useMotionValue(spec.rotate)
-  const targetProx = useMotionValue(0)
+  const [isVisible, setIsVisible] = useState(true)
+  const [isTabVisible, setIsTabVisible] = useState(
+    () => typeof document === 'undefined' || !document.hidden,
+  )
 
-  const x    = useSpring(targetX, SPRING_CFG)
-  const y    = useSpring(targetY, SPRING_CFG)
-  const rot  = useSpring(targetRot, SPRING_CFG)
-  const prox = useSpring(targetProx, SPRING_CFG)
-
-  const baseOpacity   = useTransform(prox, [0, 1], [0.26, 0.98])
-  const accentOpacity = useTransform(prox, [0, 1], [0, 0.96])
-  const ringOpacity   = useTransform(prox, [0, 1], [0.18, 0.78])
-  const scale         = useTransform(prox, [0, 1], [1, 1.15])
-
+  /* Sync initial & resize bounds without layout thrash inside RAF */
   useEffect(() => {
-    if (reducedMotion) return
+    const fieldEl = fieldRef.current
+    if (!fieldEl) return
 
-    const onPointerUpdate: PointerSubscriber = (px, py, active) => {
-      const el = anchorRef.current
-      if (!el || !active) {
-        targetX.set(0)
-        targetY.set(0)
-        targetRot.set(spec.rotate)
-        targetProx.set(0)
-        return
+    const updateBounds = (w: number, h: number) => {
+      const nextW = Math.max(320, w)
+      const nextH = Math.max(120, h)
+      const prev = boundsRef.current
+      boundsRef.current = { width: nextW, height: nextH }
+
+      if (!particlesRef.current) {
+        particlesRef.current = createParticles(specs, nextW, nextH)
+      } else {
+        const scaleX = prev.width > 0 ? nextW / prev.width : 1
+        particlesRef.current.forEach(p => {
+          p.homeY = (p.spec.yPct / 100) * Math.max(60, nextH - p.spec.size)
+          p.x = Math.min(nextW + p.spec.size, Math.max(-p.spec.size, p.x * scaleX))
+          if (mode === 'section') {
+            p.y = Math.min(Math.max(6, nextH - p.spec.size - 6), Math.max(6, p.y))
+          } else {
+            p.y = p.homeY
+          }
+        })
       }
 
-      const rect = el.getBoundingClientRect()
-      const cx = rect.left + rect.width / 2
-      const cy = rect.top + rect.height / 2
-      const dx = cx - px
-      const dy = cy - py
-      const dist = Math.hypot(dx, dy)
-
-      if (dist < PROXIMITY_RADIUS) {
-        const strength = 1 - dist / PROXIMITY_RADIUS
-        const eased = strength * strength
-        const nx = dist > 0.001 ? dx / dist : 0
-        const ny = dist > 0.001 ? dy / dist : 0
-        const repelDist = 22 * eased
-
-        targetX.set(nx * repelDist)
-        targetY.set(ny * repelDist)
-        targetRot.set(spec.rotate + nx * 16 * eased)
-        targetProx.set(Math.min(1, strength * 1.15))
-      } else {
-        targetX.set(0)
-        targetY.set(0)
-        targetRot.set(spec.rotate)
-        targetProx.set(0)
+      if (reducedMotion && particlesRef.current) {
+        particlesRef.current.forEach((p, idx) => {
+          const moverEl = moverRefs.current[idx]
+          const baseEl = baseRefs.current[idx]
+          const accentEl = accentRefs.current[idx]
+          const ringEl = ringRefs.current[idx]
+          if (moverEl) {
+            moverEl.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.spec.rotate}deg)`
+          }
+          if (baseEl) baseEl.style.opacity = String(baseRestOpacity)
+          if (accentEl) accentEl.style.opacity = '0'
+          if (ringEl) ringEl.style.opacity = '0.14'
+        })
       }
     }
 
-    return subscribe(onPointerUpdate)
-  }, [reducedMotion, spec.rotate, subscribe, targetProx, targetRot, targetX, targetY])
+    updateBounds(fieldEl.clientWidth, fieldEl.clientHeight)
+
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(entries => {
+      const entry = entries[0]
+      if (!entry) return
+      updateBounds(entry.contentRect.width, entry.contentRect.height)
+    })
+    ro.observe(fieldEl)
+    return () => ro.disconnect()
+  }, [specs, mode, reducedMotion, baseRestOpacity])
+
+  /* Re-initialize particle list only when spec set changes */
+  useEffect(() => {
+    const { width, height } = boundsRef.current
+    particlesRef.current = createParticles(specs, width, height)
+  }, [specs])
+
+  /* Pause off-screen and background-tab animations */
+  useEffect(() => {
+    const fieldEl = fieldRef.current
+    if (!fieldEl || typeof IntersectionObserver === 'undefined') return
+
+    const io = new IntersectionObserver(
+      entries => {
+        const entry = entries[0]
+        if (entry) setIsVisible(entry.isIntersecting)
+      },
+      { rootMargin: '240px 0px' },
+    )
+    io.observe(fieldEl)
+
+    const onVisChange = () => setIsTabVisible(!document.hidden)
+    document.addEventListener('visibilitychange', onVisChange)
+
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', onVisChange)
+    }
+  }, [])
+
+  /* Single RAF physics + cursor wake + proximity color illumination loop */
+  useEffect(() => {
+    const fieldEl = fieldRef.current
+    if (!fieldEl) return
+
+    if (reducedMotion) {
+      const { width, height } = boundsRef.current
+      const list = particlesRef.current ?? createParticles(specs, width, height)
+      particlesRef.current = list
+      list.forEach((p, idx) => {
+        const moverEl = moverRefs.current[idx]
+        const baseEl = baseRefs.current[idx]
+        const accentEl = accentRefs.current[idx]
+        const ringEl = ringRefs.current[idx]
+        if (moverEl) {
+          moverEl.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.spec.rotate}deg)`
+        }
+        if (baseEl) baseEl.style.opacity = String(baseRestOpacity)
+        if (accentEl) accentEl.style.opacity = '0'
+        if (ringEl) ringEl.style.opacity = '0.14'
+      })
+      return
+    }
+
+    if (!isVisible || !isTabVisible) return
+
+    let rafId = 0
+    let lastTime = performance.now()
+    let elapsed = 0
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
+      lastTime = now
+      elapsed += dt
+
+      const particles = particlesRef.current
+      if (!particles) {
+        rafId = requestAnimationFrame(step)
+        return
+      }
+
+      const { width, height } = boundsRef.current
+      const rect = fieldEl.getBoundingClientRect()
+      const pointer = pointerRef.current
+      const localPx = pointer.x - rect.left
+      const localPy = pointer.y - rect.top
+      const vpH = window.innerHeight || 900
+
+      const relax = 1 - Math.exp(-1.5 * dt)
+      const springLerp = 1 - Math.exp(-12 * dt)
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i]
+        const { spec } = p
+
+        p.vx += (spec.vx - p.vx) * relax
+        p.vy += (p.baseVy - p.vy) * relax
+
+        p.x += p.vx * dt
+        p.rot += spec.vRot * dt
+
+        const pad = spec.size + 16
+        if (p.x > width + pad) {
+          p.x = -pad
+        } else if (p.x < -pad) {
+          p.x = width + pad
+        }
+
+        let waveOffset = 0
+        if (mode === 'section') {
+          p.y += p.vy * dt
+          const minY = 6
+          const maxY = Math.max(12, height - spec.size - 6)
+          if (p.y < minY) {
+            p.y = minY
+            p.vy = Math.abs(p.vy)
+            p.baseVy = Math.abs(p.baseVy)
+          } else if (p.y > maxY) {
+            p.y = maxY
+            p.vy = -Math.abs(p.vy)
+            p.baseVy = -Math.abs(p.baseVy)
+          }
+          waveOffset = Math.sin(elapsed * spec.waveFreq + spec.phase) * spec.waveAmp
+        } else {
+          p.y = p.homeY + Math.sin(elapsed * spec.waveFreq + spec.phase) * Math.max(28, spec.waveAmp * 3)
+        }
+
+        let targetRepelX = 0
+        let targetRepelY = 0
+        let targetProx = 0
+
+        if (pointer.active) {
+          const cx = p.x + spec.size * 0.5
+          const cy = p.y + waveOffset + spec.size * 0.5
+          const dx = cx - localPx
+          const dy = cy - localPy
+          const dist = Math.hypot(dx, dy)
+
+          if (dist < PROXIMITY_RADIUS) {
+            const strength = 1 - dist / PROXIMITY_RADIUS
+            const eased = strength * strength
+            const nx = dist > 0.001 ? dx / dist : 0
+            const ny = dist > 0.001 ? dy / dist : 0
+
+            targetRepelX = nx * 28 * eased
+            targetRepelY = ny * 28 * eased
+            targetProx = Math.min(1, strength * 1.2)
+
+            p.vx = clampSpeed(p.vx + nx * 55 * eased * dt)
+            p.vy = clampSpeed(p.vy + ny * 32 * eased * dt)
+          }
+        }
+
+        p.repelX += (targetRepelX - p.repelX) * springLerp
+        p.repelY += (targetRepelY - p.repelY) * springLerp
+        p.prox += (targetProx - p.prox) * springLerp
+
+        if (mode === 'page') {
+          const screenY = rect.top + p.y
+          if (screenY < -280 || screenY > vpH + 280) {
+            continue
+          }
+        }
+
+        const moverEl = moverRefs.current[i]
+        const baseEl = baseRefs.current[i]
+        const accentEl = accentRefs.current[i]
+        const ringEl = ringRefs.current[i]
+
+        if (moverEl) {
+          const drawX = p.x + p.repelX
+          const drawY = p.y + waveOffset + p.repelY
+          const drawRot = p.rot + p.repelX * 0.45
+          const scale = 1 + p.prox * 0.16
+          moverEl.style.transform = `translate3d(${drawX.toFixed(2)}px, ${drawY.toFixed(2)}px, 0) rotate(${drawRot.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+        }
+
+        if (baseEl) {
+          baseEl.style.opacity = (baseRestOpacity + p.prox * (0.9 - baseRestOpacity)).toFixed(3)
+        }
+
+        if (accentEl) {
+          accentEl.style.opacity = (p.prox * 0.92).toFixed(3)
+        }
+
+        if (ringEl) {
+          ringEl.style.opacity = (0.14 + p.prox * 0.64).toFixed(3)
+        }
+      }
+
+      rafId = requestAnimationFrame(step)
+    }
+
+    rafId = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(rafId)
+  }, [specs, mode, reducedMotion, pointerRef, baseRestOpacity, isVisible, isTabVisible])
 
   return (
-    <ShapeAnchor
-      ref={anchorRef}
-      $top={spec.top}
-      $left={spec.left}
-      $right={spec.right}
+    <div
+      ref={fieldRef}
+      style={{ position: 'relative', width: '100%', height: '100%', pointerEvents: 'none' }}
     >
-      <AmbientBob $sec={spec.floatSec} $delay={spec.floatDel}>
-        <MotionShape style={{ x, y, rotate: rot, scale }}>
-          {spec.ring && (
-            <OrbitRing
-              viewBox="0 0 80 80"
-              fill="none"
-              style={{ opacity: ringOpacity }}
-              aria-hidden="true"
+      {specs.map((spec, idx) => (
+        <RoamingMover
+          key={spec.id}
+          ref={el => { moverRefs.current[idx] = el }}
+        >
+          <ShapeInner>
+            {spec.ring && (
+              <OrbitRing
+                ref={el => { ringRefs.current[idx] = el }}
+                viewBox="0 0 80 80"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="36"
+                  stroke={strokeInk}
+                  strokeWidth="1.25"
+                  strokeDasharray="4 4"
+                />
+              </OrbitRing>
+            )}
+
+            <AccentLayer
+              ref={el => { accentRefs.current[idx] = el }}
             >
-              <circle
-                cx="40"
-                cy="40"
-                r="36"
-                stroke={strokeInk}
-                strokeWidth="1.25"
-                strokeDasharray="4 4"
+              <ShapeGraphic
+                kind={spec.kind}
+                size={spec.size}
+                strokeColor={isMono ? '#FFFFFF' : '#000000'}
+                fillColor={spec.accent}
               />
-            </OrbitRing>
-          )}
+            </AccentLayer>
 
-          {/* Offset Accent Highlight Layer revealed as cursor nears */}
-          <AccentLayer
-            style={{
-              opacity: accentOpacity,
-              transform: 'translate(3px, 3px)',
-            }}
-          >
-            <ShapeGraphic
-              kind={spec.kind}
-              size={spec.size}
-              strokeColor={isMono ? '#FFFFFF' : '#000000'}
-              fillColor={spec.accent}
-            />
-          </AccentLayer>
-
-          {/* Crisp Wireframe Outline Layer */}
-          <BaseLayer style={{ opacity: baseOpacity }}>
-            <ShapeGraphic
-              kind={spec.kind}
-              size={spec.size}
-              strokeColor={strokeInk}
-            />
-          </BaseLayer>
-        </MotionShape>
-      </AmbientBob>
-    </ShapeAnchor>
+            <BaseLayer
+              ref={el => { baseRefs.current[idx] = el }}
+              $restOpacity={baseRestOpacity}
+            >
+              <ShapeGraphic
+                kind={spec.kind}
+                size={spec.size}
+                strokeColor={strokeInk}
+              />
+            </BaseLayer>
+          </ShapeInner>
+        </RoamingMover>
+      ))}
+    </div>
   )
 }
 
@@ -576,16 +815,15 @@ export function SectionDoodles({ variant }: { variant: SectionDoodleVariant }) {
   const items = SECTION_CONSTELLATIONS[variant]
   return (
     <SectionConstellationLayer aria-hidden="true">
-      {items.map(spec => (
-        <FloatingShape
-          key={spec.id}
-          spec={spec}
-          strokeInk={ctx.strokeInk}
-          isMono={ctx.isMono}
-          reducedMotion={ctx.reducedMotion}
-          subscribe={ctx.subscribe}
-        />
-      ))}
+      <RoamingField
+        specs={items}
+        mode="section"
+        strokeInk={ctx.strokeInk}
+        isMono={ctx.isMono}
+        reducedMotion={ctx.reducedMotion}
+        pointerRef={ctx.pointerRef}
+        baseRestOpacity={0.20}
+      />
     </SectionConstellationLayer>
   )
 }
@@ -596,86 +834,53 @@ export function SectionDoodles({ variant }: { variant: SectionDoodleVariant }) {
 export default function SectionsBackdrop({ children }: { children: ReactNode }) {
   const { isMonoTheme } = useAccent()
   const reducedMotion = Boolean(useReducedMotion())
-  const subscribersRef = useRef<Set<PointerSubscriber>>(new Set())
-  const pointerRef = useRef({ x: -9999, y: -9999, active: false })
-  const rafRef = useRef<number | null>(null)
-
-  const subscribe = useCallback((fn: PointerSubscriber) => {
-    subscribersRef.current.add(fn)
-    return () => {
-      subscribersRef.current.delete(fn)
-    }
-  }, [])
+  const pointerRef = useRef<PointerState>({ x: -9999, y: -9999, active: false })
 
   useEffect(() => {
     if (reducedMotion || typeof window === 'undefined') return
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     if (!finePointer) return
 
-    const flush = () => {
-      rafRef.current = null
-      const { x, y, active } = pointerRef.current
-      subscribersRef.current.forEach(fn => fn(x, y, active))
-    }
-
-    const scheduleFlush = () => {
-      if (rafRef.current === null) {
-        rafRef.current = requestAnimationFrame(flush)
-      }
-    }
-
     const onMove = (e: PointerEvent) => {
       pointerRef.current.x = e.clientX
       pointerRef.current.y = e.clientY
       pointerRef.current.active = true
-      scheduleFlush()
-    }
-
-    const onScroll = () => {
-      if (pointerRef.current.active) {
-        scheduleFlush()
-      }
     }
 
     const onLeave = () => {
       pointerRef.current.active = false
-      scheduleFlush()
     }
 
     window.addEventListener('pointermove', onMove, { passive: true })
-    window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('mouseleave', onLeave)
 
     return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
       window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('scroll', onScroll)
       document.removeEventListener('mouseleave', onLeave)
     }
   }, [reducedMotion])
 
   const strokeInk = isMonoTheme ? '#F0F0F0' : '#000000'
   const ctxValue = useMemo<BackdropCtxValue>(() => ({
-    subscribe,
+    pointerRef,
     strokeInk,
     isMono: isMonoTheme,
     reducedMotion,
-  }), [subscribe, strokeInk, isMonoTheme, reducedMotion])
+  }), [strokeInk, isMonoTheme, reducedMotion])
 
   return (
     <BackdropContext.Provider value={ctxValue}>
       <BackdropRoot>
         <ShapesLayer aria-hidden="true">
-          {BACKDROP_SHAPES.map(spec => (
-            <FloatingShape
-              key={spec.id}
-              spec={spec}
-              strokeInk={strokeInk}
-              isMono={isMonoTheme}
-              reducedMotion={reducedMotion}
-              subscribe={subscribe}
-            />
-          ))}
+          <RoamingField
+            specs={BACKDROP_SHAPES}
+            mode="page"
+            strokeInk={strokeInk}
+            isMono={isMonoTheme}
+            reducedMotion={reducedMotion}
+            pointerRef={pointerRef}
+            baseRestOpacity={0.24}
+          />
         </ShapesLayer>
 
         <ContentLayer>{children}</ContentLayer>

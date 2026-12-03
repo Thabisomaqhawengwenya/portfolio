@@ -13,7 +13,7 @@ import { useReducedMotion } from 'framer-motion'
 import { useAccent } from '../../styles/ThemeContext'
 
 /* ─────────────────────────────────────────────────────────────
-   14 CRISP CODING ILLUSTRATION TYPES
+   28 CRISP CODING & DEVELOPER ILLUSTRATION TYPES
 ───────────────────────────────────────────────────────────── */
 type ShapeKind =
   | 'code'
@@ -30,6 +30,20 @@ type ShapeKind =
   | 'keycap'
   | 'folder'
   | 'cursor'
+  | 'component'
+  | 'devices'
+  | 'grid'
+  | 'inspect'
+  | 'arrowFn'
+  | 'array'
+  | 'tree'
+  | 'pullRequest'
+  | 'server'
+  | 'cloud'
+  | 'package'
+  | 'lock'
+  | 'rocket'
+  | 'coffee'
 
 export type SectionDoodleVariant =
   | 'about'
@@ -63,78 +77,88 @@ interface PointerState {
   active: boolean
 }
 
-/* 18 shapes continuously roaming across the entire post-Hero canvas */
+/* 28 shapes (one of every type) roaming and bouncing across the entire post-Hero canvas */
 const BACKDROP_SHAPES: ShapeSpec[] = [
-  { id: 's-01', kind: 'code',     xPct: 8,  yPct: 3,  size: 50, rotate: -10, vx:  24, vy:  7, vRot:  4.2, waveAmp: 10, waveFreq: 0.45, phase: 0.2, accent: '#62D8F9', ring: true },
-  { id: 's-02', kind: 'database', xPct: 82, yPct: 7,  size: 46, rotate: 8,   vx: -20, vy:  6, vRot: -3.5, waveAmp:  9, waveFreq: 0.52, phase: 1.1, accent: '#FFDC26' },
-  { id: 's-03', kind: 'braces',   xPct: 34, yPct: 12, size: 44, rotate: 6,   vx:  28, vy: -8, vRot:  5.0, waveAmp: 12, waveFreq: 0.40, phase: 2.0, accent: '#A6ECD3' },
-  { id: 's-04', kind: 'cpu',      xPct: 91, yPct: 17, size: 50, rotate: -12, vx: -26, vy:  9, vRot: -4.8, waveAmp: 11, waveFreq: 0.60, phase: 0.7, accent: '#62D8F9', ring: true },
-  { id: 's-05', kind: 'browser',  xPct: 16, yPct: 23, size: 54, rotate: -6,  vx:  19, vy: -7, vRot:  2.8, waveAmp:  8, waveFreq: 0.38, phase: 1.8, accent: '#FFDC26' },
-  { id: 's-06', kind: 'git',      xPct: 68, yPct: 28, size: 46, rotate: 11,  vx: -23, vy:  8, vRot: -5.4, waveAmp: 13, waveFreq: 0.55, phase: 2.9, accent: '#A6ECD3' },
-  { id: 's-07', kind: 'terminal', xPct: 48, yPct: 34, size: 48, rotate: 9,   vx:  31, vy: -6, vRot:  3.9, waveAmp: 10, waveFreq: 0.48, phase: 0.4, accent: '#FF689B' },
-  { id: 's-08', kind: 'api',      xPct: 87, yPct: 40, size: 52, rotate: -8,  vx: -22, vy: 10, vRot: -3.1, waveAmp: 14, waveFreq: 0.64, phase: 1.5, accent: '#FFDC26', ring: true },
-  { id: 's-09', kind: 'layers',   xPct: 12, yPct: 46, size: 48, rotate: -11, vx:  25, vy: -9, vRot:  4.6, waveAmp:  9, waveFreq: 0.42, phase: 2.5, accent: '#A6ECD3' },
-  { id: 's-10', kind: 'keycap',   xPct: 62, yPct: 52, size: 50, rotate: 7,   vx: -29, vy:  7, vRot: -4.0, waveAmp: 11, waveFreq: 0.50, phase: 0.9, accent: '#62D8F9' },
-  { id: 's-11', kind: 'bug',      xPct: 27, yPct: 58, size: 46, rotate: -7,  vx:  21, vy: 11, vRot:  5.6, waveAmp: 12, waveFreq: 0.70, phase: 3.1, accent: '#FFDC26' },
-  { id: 's-12', kind: 'folder',   xPct: 94, yPct: 63, size: 48, rotate: 10,  vx: -18, vy: -8, vRot: -2.9, waveAmp:  8, waveFreq: 0.36, phase: 1.3, accent: '#A6ECD3', ring: true },
-  { id: 's-13', kind: 'nodes',    xPct: 41, yPct: 69, size: 48, rotate: -9,  vx:  27, vy:  6, vRot:  3.7, waveAmp: 13, waveFreq: 0.58, phase: 2.2, accent: '#62D8F9' },
-  { id: 's-14', kind: 'cursor',   xPct: 76, yPct: 74, size: 46, rotate: 8,   vx: -32, vy: -9, vRot: -5.2, waveAmp: 10, waveFreq: 0.66, phase: 0.5, accent: '#FF689B' },
-  { id: 's-15', kind: 'browser',  xPct: 14, yPct: 80, size: 52, rotate: 6,   vx:  22, vy:  8, vRot:  3.0, waveAmp:  9, waveFreq: 0.44, phase: 1.9, accent: '#A6ECD3' },
-  { id: 's-16', kind: 'terminal', xPct: 56, yPct: 86, size: 48, rotate: -10, vx: -25, vy: -7, vRot: -4.4, waveAmp: 12, waveFreq: 0.53, phase: 2.8, accent: '#62D8F9', ring: true },
-  { id: 's-17', kind: 'cpu',      xPct: 88, yPct: 91, size: 48, rotate: 14,  vx: -21, vy:  9, vRot:  4.9, waveAmp: 11, waveFreq: 0.62, phase: 0.8, accent: '#FFDC26' },
-  { id: 's-18', kind: 'code',     xPct: 24, yPct: 96, size: 46, rotate: -8,  vx:  29, vy: -6, vRot: -3.6, waveAmp:  8, waveFreq: 0.47, phase: 2.1, accent: '#FF689B' },
+  { id: 's-01', kind: 'code',        xPct: 6,  yPct: 2,  size: 48, rotate: -10, vx:  24, vy:  7, vRot:  4.2, waveAmp: 10, waveFreq: 0.45, phase: 0.2, accent: '#62D8F9', ring: true },
+  { id: 's-02', kind: 'component',   xPct: 78, yPct: 5,  size: 46, rotate: 8,   vx: -21, vy:  6, vRot: -3.8, waveAmp:  9, waveFreq: 0.50, phase: 1.0, accent: '#FFDC26' },
+  { id: 's-03', kind: 'database',    xPct: 36, yPct: 9,  size: 46, rotate: 6,   vx:  27, vy: -7, vRot:  4.6, waveAmp: 11, waveFreq: 0.42, phase: 1.9, accent: '#A6ECD3' },
+  { id: 's-04', kind: 'devices',     xPct: 90, yPct: 12, size: 50, rotate: -9,  vx: -24, vy:  8, vRot: -4.1, waveAmp: 10, waveFreq: 0.56, phase: 0.6, accent: '#FF689B' },
+  { id: 's-05', kind: 'braces',      xPct: 18, yPct: 16, size: 44, rotate: 7,   vx:  29, vy: -8, vRot:  5.0, waveAmp: 12, waveFreq: 0.40, phase: 2.3, accent: '#62D8F9' },
+  { id: 's-06', kind: 'grid',        xPct: 64, yPct: 19, size: 46, rotate: -11, vx: -19, vy:  7, vRot: -3.4, waveAmp:  9, waveFreq: 0.48, phase: 1.4, accent: '#FFDC26', ring: true },
+  { id: 's-07', kind: 'cpu',         xPct: 48, yPct: 23, size: 48, rotate: -12, vx:  26, vy:  9, vRot:  4.8, waveAmp: 11, waveFreq: 0.60, phase: 0.8, accent: '#A6ECD3' },
+  { id: 's-08', kind: 'inspect',     xPct: 86, yPct: 26, size: 48, rotate: 9,   vx: -28, vy: -6, vRot: -4.4, waveAmp: 10, waveFreq: 0.52, phase: 2.7, accent: '#62D8F9' },
+  { id: 's-09', kind: 'browser',     xPct: 12, yPct: 30, size: 52, rotate: -6,  vx:  20, vy: -7, vRot:  2.9, waveAmp:  8, waveFreq: 0.38, phase: 1.7, accent: '#FFDC26' },
+  { id: 's-10', kind: 'arrowFn',     xPct: 72, yPct: 33, size: 46, rotate: 10,  vx: -23, vy:  8, vRot: -5.1, waveAmp: 12, waveFreq: 0.55, phase: 0.3, accent: '#FF689B', ring: true },
+  { id: 's-11', kind: 'git',         xPct: 31, yPct: 37, size: 46, rotate: 11,  vx:  25, vy:  8, vRot:  5.4, waveAmp: 13, waveFreq: 0.54, phase: 2.9, accent: '#A6ECD3' },
+  { id: 's-12', kind: 'array',       xPct: 91, yPct: 40, size: 46, rotate: -8,  vx: -30, vy: -9, vRot: -3.9, waveAmp:  9, waveFreq: 0.46, phase: 1.1, accent: '#62D8F9' },
+  { id: 's-13', kind: 'terminal',    xPct: 54, yPct: 44, size: 48, rotate: 9,   vx:  31, vy: -6, vRot:  3.9, waveAmp: 10, waveFreq: 0.48, phase: 0.4, accent: '#FF689B' },
+  { id: 's-14', kind: 'tree',        xPct: 16, yPct: 47, size: 48, rotate: -7,  vx: -18, vy:  9, vRot: -3.3, waveAmp: 11, waveFreq: 0.61, phase: 2.1, accent: '#FFDC26' },
+  { id: 's-15', kind: 'api',         xPct: 82, yPct: 51, size: 50, rotate: -8,  vx: -22, vy: 10, vRot: -3.1, waveAmp: 14, waveFreq: 0.64, phase: 1.5, accent: '#FFDC26', ring: true },
+  { id: 's-16', kind: 'pullRequest', xPct: 40, yPct: 54, size: 48, rotate: 8,   vx:  24, vy: -7, vRot:  4.5, waveAmp: 10, waveFreq: 0.43, phase: 2.6, accent: '#A6ECD3' },
+  { id: 's-17', kind: 'layers',      xPct: 10, yPct: 58, size: 48, rotate: -11, vx:  25, vy: -9, vRot:  4.6, waveAmp:  9, waveFreq: 0.42, phase: 2.5, accent: '#A6ECD3' },
+  { id: 's-18', kind: 'server',      xPct: 68, yPct: 61, size: 48, rotate: 6,   vx: -27, vy:  7, vRot: -4.2, waveAmp: 11, waveFreq: 0.51, phase: 0.9, accent: '#62D8F9' },
+  { id: 's-19', kind: 'keycap',      xPct: 58, yPct: 65, size: 48, rotate: 7,   vx: -29, vy:  7, vRot: -4.0, waveAmp: 11, waveFreq: 0.50, phase: 1.2, accent: '#62D8F9' },
+  { id: 's-20', kind: 'cloud',       xPct: 26, yPct: 68, size: 50, rotate: -9,  vx:  21, vy: 10, vRot:  3.6, waveAmp: 12, waveFreq: 0.59, phase: 2.8, accent: '#FFDC26', ring: true },
+  { id: 's-21', kind: 'bug',         xPct: 88, yPct: 72, size: 46, rotate: -7,  vx: -22, vy: 11, vRot: -5.6, waveAmp: 12, waveFreq: 0.70, phase: 3.1, accent: '#FF689B' },
+  { id: 's-22', kind: 'package',     xPct: 44, yPct: 75, size: 48, rotate: 11,  vx:  26, vy: -8, vRot:  4.3, waveAmp:  9, waveFreq: 0.47, phase: 0.5, accent: '#A6ECD3' },
+  { id: 's-23', kind: 'folder',      xPct: 92, yPct: 79, size: 48, rotate: 10,  vx: -18, vy: -8, vRot: -2.9, waveAmp:  8, waveFreq: 0.36, phase: 1.3, accent: '#A6ECD3', ring: true },
+  { id: 's-24', kind: 'lock',        xPct: 14, yPct: 82, size: 46, rotate: -10, vx:  23, vy:  8, vRot:  3.7, waveAmp: 10, waveFreq: 0.53, phase: 2.0, accent: '#62D8F9' },
+  { id: 's-25', kind: 'nodes',       xPct: 38, yPct: 86, size: 48, rotate: -9,  vx:  27, vy:  6, vRot:  3.7, waveAmp: 13, waveFreq: 0.58, phase: 2.2, accent: '#62D8F9' },
+  { id: 's-26', kind: 'rocket',      xPct: 74, yPct: 89, size: 48, rotate: 14,  vx: -31, vy: -9, vRot: -4.9, waveAmp: 11, waveFreq: 0.63, phase: 0.7, accent: '#FFDC26', ring: true },
+  { id: 's-27', kind: 'cursor',      xPct: 60, yPct: 93, size: 46, rotate: 8,   vx: -28, vy: -9, vRot: -5.2, waveAmp: 10, waveFreq: 0.66, phase: 1.6, accent: '#FF689B' },
+  { id: 's-28', kind: 'coffee',      xPct: 22, yPct: 97, size: 48, rotate: -6,  vx:  20, vy:  7, vRot:  3.5, waveAmp:  9, waveFreq: 0.44, phase: 2.4, accent: '#A6ECD3' },
 ]
 
-/* Full-width roaming constellations gliding right behind section titles and headers */
+/* Full-width roaming constellations bouncing inside each post-Hero section header */
 const SECTION_CONSTELLATIONS: Record<SectionDoodleVariant, ShapeSpec[]> = {
   about: [
-    { id: 'ab-1', kind: 'code',     xPct: 8,  yPct: 26, size: 52, rotate: -9,  vx:  24, vy:  7, vRot:  4.2, waveAmp:  8, waveFreq: 0.48, phase: 0.2, accent: '#FFDC26', ring: true },
-    { id: 'ab-2', kind: 'layers',   xPct: 28, yPct: 58, size: 46, rotate: 11,  vx: -20, vy: -8, vRot: -3.8, waveAmp: 10, waveFreq: 0.55, phase: 1.3, accent: '#62D8F9' },
-    { id: 'ab-3', kind: 'keycap',   xPct: 50, yPct: 20, size: 48, rotate: -6,  vx:  28, vy:  9, vRot:  3.1, waveAmp:  7, waveFreq: 0.42, phase: 2.4, accent: '#A6ECD3' },
-    { id: 'ab-4', kind: 'braces',   xPct: 72, yPct: 62, size: 44, rotate: 14,  vx: -26, vy:  6, vRot: -5.0, waveAmp:  9, waveFreq: 0.62, phase: 0.8, accent: '#FF689B' },
-    { id: 'ab-5', kind: 'nodes',    xPct: 89, yPct: 34, size: 48, rotate: -11, vx: -19, vy: -7, vRot:  4.5, waveAmp: 11, waveFreq: 0.50, phase: 1.9, accent: '#62D8F9', ring: true },
+    { id: 'ab-1', kind: 'code',      xPct: 8,  yPct: 26, size: 52, rotate: -9,  vx:  24, vy:  7, vRot:  4.2, waveAmp:  8, waveFreq: 0.48, phase: 0.2, accent: '#FFDC26', ring: true },
+    { id: 'ab-2', kind: 'coffee',    xPct: 29, yPct: 58, size: 46, rotate: 11,  vx: -20, vy: -8, vRot: -3.8, waveAmp: 10, waveFreq: 0.55, phase: 1.3, accent: '#62D8F9' },
+    { id: 'ab-3', kind: 'component', xPct: 50, yPct: 20, size: 48, rotate: -6,  vx:  28, vy:  9, vRot:  3.1, waveAmp:  7, waveFreq: 0.42, phase: 2.4, accent: '#A6ECD3' },
+    { id: 'ab-4', kind: 'layers',    xPct: 72, yPct: 62, size: 44, rotate: 14,  vx: -26, vy:  6, vRot: -5.0, waveAmp:  9, waveFreq: 0.62, phase: 0.8, accent: '#FF689B' },
+    { id: 'ab-5', kind: 'cursor',    xPct: 89, yPct: 34, size: 46, rotate: -11, vx: -19, vy: -7, vRot:  4.5, waveAmp: 11, waveFreq: 0.50, phase: 1.9, accent: '#62D8F9', ring: true },
   ],
   journey: [
-    { id: 'jn-1', kind: 'git',      xPct: 10, yPct: 30, size: 50, rotate: -8,  vx:  22, vy:  8, vRot: -3.6, waveAmp:  9, waveFreq: 0.44, phase: 0.5, accent: '#FFDC26', ring: true },
-    { id: 'jn-2', kind: 'terminal', xPct: 31, yPct: 64, size: 46, rotate: 9,   vx:  29, vy: -7, vRot:  4.4, waveAmp:  8, waveFreq: 0.58, phase: 1.6, accent: '#62D8F9' },
-    { id: 'jn-3', kind: 'folder',   xPct: 52, yPct: 22, size: 48, rotate: -11, vx: -23, vy:  9, vRot: -4.1, waveAmp: 10, waveFreq: 0.51, phase: 2.7, accent: '#A6ECD3' },
-    { id: 'jn-4', kind: 'nodes',    xPct: 73, yPct: 56, size: 46, rotate: 12,  vx: -27, vy: -6, vRot:  5.2, waveAmp:  7, waveFreq: 0.65, phase: 0.9, accent: '#FFDC26', ring: true },
-    { id: 'jn-5', kind: 'cursor',   xPct: 88, yPct: 28, size: 44, rotate: -7,  vx:  19, vy:  7, vRot: -3.2, waveAmp: 11, waveFreq: 0.47, phase: 2.0, accent: '#FF689B' },
+    { id: 'jn-1', kind: 'git',         xPct: 10, yPct: 30, size: 50, rotate: -8,  vx:  22, vy:  8, vRot: -3.6, waveAmp:  9, waveFreq: 0.44, phase: 0.5, accent: '#FFDC26', ring: true },
+    { id: 'jn-2', kind: 'pullRequest', xPct: 31, yPct: 64, size: 46, rotate: 9,   vx:  29, vy: -7, vRot:  4.4, waveAmp:  8, waveFreq: 0.58, phase: 1.6, accent: '#62D8F9' },
+    { id: 'jn-3', kind: 'rocket',      xPct: 52, yPct: 22, size: 48, rotate: -11, vx: -23, vy:  9, vRot: -4.1, waveAmp: 10, waveFreq: 0.51, phase: 2.7, accent: '#A6ECD3' },
+    { id: 'jn-4', kind: 'terminal',    xPct: 73, yPct: 56, size: 46, rotate: 12,  vx: -27, vy: -6, vRot:  5.2, waveAmp:  7, waveFreq: 0.65, phase: 0.9, accent: '#FFDC26', ring: true },
+    { id: 'jn-5', kind: 'folder',      xPct: 88, yPct: 28, size: 46, rotate: -7,  vx:  19, vy:  7, vRot: -3.2, waveAmp: 11, waveFreq: 0.47, phase: 2.0, accent: '#FF689B' },
   ],
   skills: [
     { id: 'sk-1', kind: 'cpu',      xPct: 9,  yPct: 24, size: 52, rotate: -10, vx: -21, vy:  8, vRot:  4.0, waveAmp:  9, waveFreq: 0.52, phase: 0.4, accent: '#62D8F9', ring: true },
     { id: 'sk-2', kind: 'database', xPct: 27, yPct: 60, size: 46, rotate: 8,   vx:  26, vy: -9, vRot: -3.4, waveAmp:  8, waveFreq: 0.46, phase: 1.5, accent: '#A6ECD3' },
-    { id: 'sk-3', kind: 'api',      xPct: 49, yPct: 26, size: 50, rotate: 10,  vx: -28, vy:  7, vRot:  4.8, waveAmp: 10, waveFreq: 0.60, phase: 2.6, accent: '#FFDC26' },
-    { id: 'sk-4', kind: 'bug',      xPct: 69, yPct: 64, size: 44, rotate: -12, vx:  21, vy: -6, vRot: -5.5, waveAmp:  9, waveFreq: 0.68, phase: 1.0, accent: '#FF689B' },
-    { id: 'sk-5', kind: 'braces',   xPct: 88, yPct: 32, size: 46, rotate: 7,   vx: -24, vy:  8, vRot:  3.6, waveAmp:  8, waveFreq: 0.41, phase: 2.1, accent: '#62D8F9' },
+    { id: 'sk-3', kind: 'grid',     xPct: 49, yPct: 26, size: 48, rotate: 10,  vx: -28, vy:  7, vRot:  4.8, waveAmp: 10, waveFreq: 0.60, phase: 2.6, accent: '#FFDC26' },
+    { id: 'sk-4', kind: 'arrowFn',  xPct: 69, yPct: 64, size: 46, rotate: -12, vx:  21, vy: -6, vRot: -5.5, waveAmp:  9, waveFreq: 0.68, phase: 1.0, accent: '#FF689B' },
+    { id: 'sk-5', kind: 'array',    xPct: 88, yPct: 32, size: 46, rotate: 7,   vx: -24, vy:  8, vRot:  3.6, waveAmp:  8, waveFreq: 0.41, phase: 2.1, accent: '#62D8F9' },
   ],
   projects: [
-    { id: 'pr-1', kind: 'browser',  xPct: 7,  yPct: 22, size: 54, rotate: -7,  vx:  25, vy:  6, vRot:  3.3, waveAmp:  8, waveFreq: 0.45, phase: 0.1, accent: '#FFDC26', ring: true },
-    { id: 'pr-2', kind: 'cursor',   xPct: 29, yPct: 60, size: 44, rotate: 12,  vx: -22, vy: -8, vRot: -4.9, waveAmp: 10, waveFreq: 0.57, phase: 1.4, accent: '#62D8F9' },
-    { id: 'pr-3', kind: 'code',     xPct: 48, yPct: 28, size: 48, rotate: 9,   vx:  30, vy:  8, vRot:  4.1, waveAmp:  9, waveFreq: 0.49, phase: 2.3, accent: '#A6ECD3' },
-    { id: 'pr-4', kind: 'layers',   xPct: 71, yPct: 58, size: 46, rotate: -10, vx: -27, vy: -7, vRot: -3.7, waveAmp: 11, waveFreq: 0.63, phase: 0.7, accent: '#FF689B' },
-    { id: 'pr-5', kind: 'git',      xPct: 90, yPct: 26, size: 46, rotate: 11,  vx:  20, vy:  9, vRot:  4.6, waveAmp:  8, waveFreq: 0.53, phase: 1.8, accent: '#FFDC26' },
+    { id: 'pr-1', kind: 'browser', xPct: 7,  yPct: 22, size: 52, rotate: -7,  vx:  25, vy:  6, vRot:  3.3, waveAmp:  8, waveFreq: 0.45, phase: 0.1, accent: '#FFDC26', ring: true },
+    { id: 'pr-2', kind: 'devices', xPct: 29, yPct: 60, size: 48, rotate: 12,  vx: -22, vy: -8, vRot: -4.9, waveAmp: 10, waveFreq: 0.57, phase: 1.4, accent: '#62D8F9' },
+    { id: 'pr-3', kind: 'package', xPct: 48, yPct: 28, size: 48, rotate: 9,   vx:  30, vy:  8, vRot:  4.1, waveAmp:  9, waveFreq: 0.49, phase: 2.3, accent: '#A6ECD3' },
+    { id: 'pr-4', kind: 'inspect', xPct: 71, yPct: 58, size: 46, rotate: -10, vx: -27, vy: -7, vRot: -3.7, waveAmp: 11, waveFreq: 0.63, phase: 0.7, accent: '#FF689B' },
+    { id: 'pr-5', kind: 'nodes',   xPct: 90, yPct: 26, size: 46, rotate: 11,  vx:  20, vy:  9, vRot:  4.6, waveAmp:  8, waveFreq: 0.53, phase: 1.8, accent: '#FFDC26' },
   ],
   certificates: [
-    { id: 'ct-1', kind: 'keycap',   xPct: 11, yPct: 26, size: 48, rotate: -8,  vx: -23, vy:  7, vRot:  3.9, waveAmp:  9, waveFreq: 0.50, phase: 0.3, accent: '#A6ECD3', ring: true },
-    { id: 'ct-2', kind: 'git',      xPct: 33, yPct: 62, size: 46, rotate: 10,  vx:  27, vy: -8, vRot: -4.3, waveAmp:  8, waveFreq: 0.56, phase: 1.7, accent: '#FFDC26' },
-    { id: 'ct-3', kind: 'terminal', xPct: 55, yPct: 22, size: 48, rotate: -10, vx: -19, vy:  9, vRot:  3.5, waveAmp: 10, waveFreq: 0.43, phase: 2.8, accent: '#62D8F9' },
-    { id: 'ct-4', kind: 'cpu',      xPct: 75, yPct: 58, size: 48, rotate: 12,  vx:  24, vy: -6, vRot: -5.1, waveAmp:  9, waveFreq: 0.64, phase: 0.9, accent: '#FF689B' },
-    { id: 'ct-5', kind: 'database', xPct: 90, yPct: 30, size: 44, rotate: -6,  vx: -28, vy:  7, vRot:  4.2, waveAmp:  8, waveFreq: 0.48, phase: 2.0, accent: '#A6ECD3' },
+    { id: 'ct-1', kind: 'lock',   xPct: 11, yPct: 26, size: 48, rotate: -8,  vx: -23, vy:  7, vRot:  3.9, waveAmp:  9, waveFreq: 0.50, phase: 0.3, accent: '#A6ECD3', ring: true },
+    { id: 'ct-2', kind: 'tree',   xPct: 33, yPct: 62, size: 48, rotate: 10,  vx:  27, vy: -8, vRot: -4.3, waveAmp:  8, waveFreq: 0.56, phase: 1.7, accent: '#FFDC26' },
+    { id: 'ct-3', kind: 'keycap', xPct: 55, yPct: 22, size: 48, rotate: -10, vx: -19, vy:  9, vRot:  3.5, waveAmp: 10, waveFreq: 0.43, phase: 2.8, accent: '#62D8F9' },
+    { id: 'ct-4', kind: 'cloud',  xPct: 75, yPct: 58, size: 50, rotate: 12,  vx:  24, vy: -6, vRot: -5.1, waveAmp:  9, waveFreq: 0.64, phase: 0.9, accent: '#FF689B' },
+    { id: 'ct-5', kind: 'server', xPct: 90, yPct: 30, size: 46, rotate: -6,  vx: -28, vy:  7, vRot:  4.2, waveAmp:  8, waveFreq: 0.48, phase: 2.0, accent: '#A6ECD3' },
   ],
   faq: [
-    { id: 'fq-1', kind: 'braces',   xPct: 8,  yPct: 28, size: 46, rotate: -12, vx:  23, vy:  8, vRot:  4.7, waveAmp:  9, waveFreq: 0.51, phase: 0.4, accent: '#62D8F9' },
-    { id: 'fq-2', kind: 'bug',      xPct: 26, yPct: 62, size: 42, rotate: 10,  vx: -26, vy: -7, vRot: -4.2, waveAmp: 10, waveFreq: 0.61, phase: 1.5, accent: '#FFDC26', ring: true },
-    { id: 'fq-3', kind: 'folder',   xPct: 49, yPct: 24, size: 46, rotate: -8,  vx:  20, vy:  9, vRot:  3.4, waveAmp:  8, waveFreq: 0.44, phase: 2.5, accent: '#FF689B' },
-    { id: 'fq-4', kind: 'api',      xPct: 71, yPct: 58, size: 48, rotate: 9,   vx: -22, vy: -8, vRot: -3.9, waveAmp: 11, waveFreq: 0.54, phase: 0.8, accent: '#A6ECD3', ring: true },
-    { id: 'fq-5', kind: 'cursor',   xPct: 89, yPct: 26, size: 44, rotate: -10, vx:  28, vy:  6, vRot:  5.0, waveAmp:  9, waveFreq: 0.66, phase: 1.9, accent: '#FFDC26' },
+    { id: 'fq-1', kind: 'braces',  xPct: 8,  yPct: 28, size: 46, rotate: -12, vx:  23, vy:  8, vRot:  4.7, waveAmp:  9, waveFreq: 0.51, phase: 0.4, accent: '#62D8F9' },
+    { id: 'fq-2', kind: 'bug',     xPct: 26, yPct: 62, size: 44, rotate: 10,  vx: -26, vy: -7, vRot: -4.2, waveAmp: 10, waveFreq: 0.61, phase: 1.5, accent: '#FFDC26', ring: true },
+    { id: 'fq-3', kind: 'inspect', xPct: 49, yPct: 24, size: 46, rotate: -8,  vx:  20, vy:  9, vRot:  3.4, waveAmp:  8, waveFreq: 0.44, phase: 2.5, accent: '#FF689B' },
+    { id: 'fq-4', kind: 'arrowFn', xPct: 71, yPct: 58, size: 46, rotate: 9,   vx: -22, vy: -8, vRot: -3.9, waveAmp: 11, waveFreq: 0.54, phase: 0.8, accent: '#A6ECD3', ring: true },
+    { id: 'fq-5', kind: 'coffee',  xPct: 89, yPct: 26, size: 46, rotate: -10, vx:  28, vy:  6, vRot:  5.0, waveAmp:  9, waveFreq: 0.66, phase: 1.9, accent: '#FFDC26' },
   ],
   contact: [
-    { id: 'cn-1', kind: 'api',      xPct: 9,  yPct: 26, size: 50, rotate: -9,  vx:  26, vy:  7, vRot:  4.1, waveAmp:  9, waveFreq: 0.49, phase: 0.2, accent: '#62D8F9', ring: true },
-    { id: 'cn-2', kind: 'folder',   xPct: 28, yPct: 60, size: 46, rotate: 8,   vx: -21, vy: -8, vRot: -3.6, waveAmp: 10, waveFreq: 0.55, phase: 1.4, accent: '#FFDC26' },
-    { id: 'cn-3', kind: 'nodes',    xPct: 48, yPct: 22, size: 48, rotate: -11, vx:  29, vy:  8, vRot:  4.8, waveAmp:  8, waveFreq: 0.46, phase: 2.3, accent: '#A6ECD3' },
-    { id: 'cn-4', kind: 'terminal', xPct: 70, yPct: 58, size: 46, rotate: 12,  vx: -25, vy: -7, vRot: -4.4, waveAmp:  9, waveFreq: 0.61, phase: 0.9, accent: '#FF689B' },
-    { id: 'cn-5', kind: 'code',     xPct: 88, yPct: 30, size: 50, rotate: -7,  vx: -19, vy:  9, vRot:  3.8, waveAmp: 10, waveFreq: 0.52, phase: 2.1, accent: '#FFDC26', ring: true },
+    { id: 'cn-1', kind: 'api',     xPct: 9,  yPct: 26, size: 50, rotate: -9,  vx:  26, vy:  7, vRot:  4.1, waveAmp:  9, waveFreq: 0.49, phase: 0.2, accent: '#62D8F9', ring: true },
+    { id: 'cn-2', kind: 'cloud',   xPct: 28, yPct: 60, size: 48, rotate: 8,   vx: -21, vy: -8, vRot: -3.6, waveAmp: 10, waveFreq: 0.55, phase: 1.4, accent: '#FFDC26' },
+    { id: 'cn-3', kind: 'rocket',  xPct: 48, yPct: 22, size: 48, rotate: -11, vx:  29, vy:  8, vRot:  4.8, waveAmp:  8, waveFreq: 0.46, phase: 2.3, accent: '#A6ECD3' },
+    { id: 'cn-4', kind: 'devices', xPct: 70, yPct: 58, size: 48, rotate: 12,  vx: -25, vy: -7, vRot: -4.4, waveAmp:  9, waveFreq: 0.61, phase: 0.9, accent: '#FF689B' },
+    { id: 'cn-5', kind: 'server',  xPct: 88, yPct: 30, size: 48, rotate: -7,  vx: -19, vy:  9, vRot:  3.8, waveAmp: 10, waveFreq: 0.52, phase: 2.1, accent: '#FFDC26', ring: true },
   ],
 }
 
@@ -185,8 +209,6 @@ const SectionConstellationLayer = styled.div`
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
 
   @media (max-width: 768px) {
     opacity: 0.78;
@@ -243,7 +265,7 @@ const OrbitRing = styled.svg`
 `
 
 /* ─────────────────────────────────────────────────────────────
-   CRISP 2PX VECTOR CODING ILLUSTRATIONS (14 TYPES)
+   CRISP 2PX VECTOR CODING ILLUSTRATIONS (28 TYPES)
 ───────────────────────────────────────────────────────────── */
 function ShapeGraphic({
   kind,
@@ -429,11 +451,200 @@ function ShapeGraphic({
           <line x1="36" y1="10" x2="41" y2="7" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
         </svg>
       )
+
+    case 'component':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <polygon points="24,6 31,13 24,20 17,13" fill={fill} stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
+          <polygon points="35,17 42,24 35,31 28,24" fill={fill} stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
+          <polygon points="24,28 31,35 24,42 17,35" fill={fill} stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
+          <polygon points="13,17 20,24 13,31 6,24" fill={fill} stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
+        </svg>
+      )
+
+    case 'devices':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="4" y="10" width="24" height="20" rx="2.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <path d="M12 30V36M20 30V36M9 36H23" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <rect x="31" y="14" width="13" height="24" rx="2.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <line x1="35.5" y1="34" x2="39.5" y2="34" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+        </svg>
+      )
+
+    case 'grid':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="36" height="36" rx="3" stroke={strokeColor} strokeWidth={sw} />
+          <rect x="10.5" y="10.5" width="15" height="11" rx="1.5" fill={fill} stroke={strokeColor} strokeWidth={1.9} />
+          <rect x="29.5" y="10.5" width="8" height="27" rx="1.5" stroke={strokeColor} strokeWidth={1.9} />
+          <rect x="10.5" y="25.5" width="15" height="12" rx="1.5" stroke={strokeColor} strokeWidth={1.9} />
+        </svg>
+      )
+
+    case 'inspect':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="21" cy="21" r="13" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <line x1="30.5" y1="30.5" x2="41" y2="41" stroke={strokeColor} strokeWidth={2.5} strokeLinecap="round" />
+          <path d="M17.5 17L14 21L17.5 25M24.5 17L28 21L24.5 25" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="22.5" y1="16" x2="19.5" y2="26" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+        </svg>
+      )
+
+    case 'arrowFn':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="5" y="10" width="38" height="28" rx="4" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <line x1="12" y1="21" x2="27" y2="21" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <line x1="12" y1="27" x2="27" y2="27" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <path d="M25 16L35 24L25 32" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+
+    case 'array':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M16 9H10V39H16" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M32 9H38V39H32" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="16.5" y="18" width="5.5" height="12" rx="1.5" fill={fill} stroke={strokeColor} strokeWidth={1.9} />
+          <rect x="26" y="18" width="5.5" height="12" rx="1.5" fill={fill} stroke={strokeColor} strokeWidth={1.9} />
+        </svg>
+      )
+
+    case 'tree':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M24 14L14 22M24 14L34 22" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <path d="M14 28L9 36M14 28L20 36M34 28L28 36M34 28L39 36" stroke={strokeColor} strokeWidth={1.9} strokeLinecap="round" />
+          <circle cx="24" cy="10" r="4" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="14" cy="25" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="34" cy="25" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="9" cy="39" r="3" fill={dotFill} stroke={strokeColor} strokeWidth={1.9} />
+          <circle cx="20" cy="39" r="3" fill={dotFill} stroke={strokeColor} strokeWidth={1.9} />
+          <circle cx="28" cy="39" r="3" fill={dotFill} stroke={strokeColor} strokeWidth={1.9} />
+          <circle cx="39" cy="39" r="3" fill={dotFill} stroke={strokeColor} strokeWidth={1.9} />
+        </svg>
+      )
+
+    case 'pullRequest':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <line x1="13" y1="14.5" x2="13" y2="33.5" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <path d="M35 33.5V21C35 16.5 31.5 13 27 13H22" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <path d="M25 9L21 13L25 17" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="21" y1="24" x2="28" y2="24" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+          <line x1="24.5" y1="20.5" x2="24.5" y2="27.5" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+          <line x1="21" y1="32" x2="28" y2="32" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+          <circle cx="13" cy="11" r="3.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="13" cy="37" r="3.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="35" cy="37" r="3.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+        </svg>
+      )
+
+    case 'server':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="6" y="8" width="36" height="14" rx="2.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="12.5" cy="15" r="1.7" fill={strokeColor} />
+          <circle cx="18" cy="15" r="1.7" fill={strokeColor} />
+          <line x1="25" y1="15" x2="36" y2="15" stroke={strokeColor} strokeWidth={1.9} strokeLinecap="round" />
+          <rect x="6" y="26" width="36" height="14" rx="2.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="12.5" cy="33" r="1.7" fill={strokeColor} />
+          <circle cx="18" cy="33" r="1.7" fill={strokeColor} />
+          <line x1="25" y1="33" x2="36" y2="33" stroke={strokeColor} strokeWidth={1.9} strokeLinecap="round" />
+        </svg>
+      )
+
+    case 'cloud':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path
+            d="M14 33H35C39.4183 33 43 29.4183 43 25C43 20.9234 39.9502 17.5608 36.006 17.0637C34.6778 12.4048 30.391 9 25.3 9C19.2249 9 14.3 13.9249 14.3 20C14.3 20.1753 14.3041 20.3497 14.3122 20.523C10.7525 21.2248 8 24.3652 8 28.1C8 30.8062 10.6863 33 14 33Z"
+            fill={fill}
+            stroke={strokeColor}
+            strokeWidth={sw}
+            strokeLinejoin="round"
+          />
+          <line x1="25" y1="39" x2="25" y2="21" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <path d="M20 26L25 21L30 26" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+
+    case 'package':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <polygon
+            points="24,6 40,15 40,33 24,42 8,33 8,15"
+            fill={fill}
+            stroke={strokeColor}
+            strokeWidth={sw}
+            strokeLinejoin="round"
+          />
+          <path d="M8 15L24 24L40 15" stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
+          <line x1="24" y1="24" x2="24" y2="42" stroke={strokeColor} strokeWidth={sw} />
+          <line x1="16" y1="10.5" x2="32" y2="19.5" stroke={strokeColor} strokeWidth={1.8} />
+        </svg>
+      )
+
+    case 'lock':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path
+            d="M16 21V15C16 10.5817 19.5817 7 24 7C28.4183 7 32 10.5817 32 15V21"
+            stroke={strokeColor}
+            strokeWidth={sw}
+            strokeLinecap="round"
+          />
+          <rect x="10" y="21" width="28" height="20" rx="3" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="24" cy="29" r="2.3" fill={strokeColor} />
+          <line x1="24" y1="31" x2="24" y2="35.5" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+        </svg>
+      )
+
+    case 'rocket':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path
+            d="M24 6C29.5 11.5 32 18.5 32 27H16C16 18.5 18.5 11.5 24 6Z"
+            fill={fill}
+            stroke={strokeColor}
+            strokeWidth={sw}
+            strokeLinejoin="round"
+          />
+          <path d="M16 22L10 28V32L16 29" stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
+          <path d="M32 22L38 28V32L32 29" stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
+          <circle cx="24" cy="18" r="2.6" stroke={strokeColor} strokeWidth={1.8} />
+          <path d="M20 32V38M24 32V42M28 32V38" stroke={strokeColor} strokeWidth={1.9} strokeLinecap="round" />
+        </svg>
+      )
+
+    case 'coffee':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path
+            d="M10 17H32V33C32 36.866 28.866 40 25 40H17C13.134 40 10 36.866 10 33V17Z"
+            fill={fill}
+            stroke={strokeColor}
+            strokeWidth={sw}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M32 20H36C38.2091 20 40 21.7909 40 24V27C40 29.2091 38.2091 31 36 31H32"
+            stroke={strokeColor}
+            strokeWidth={sw}
+            strokeLinecap="round"
+          />
+          <path d="M16 9C16 11 18 11 18 13M24 8C24 10 26 10 26 12" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+          <path d="M17 26L14.5 28.5L17 31M25 26L27.5 28.5L25 31" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="22" y1="25" x2="20" y2="32" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+        </svg>
+      )
   }
 }
 
 /* ─────────────────────────────────────────────────────────────
-   60FPS ROAMING PHYSICS ENGINE (COMPOSITOR-ONLY)
+   60FPS ROAMING + EDGE-BOUNCE PHYSICS ENGINE
 ───────────────────────────────────────────────────────────── */
 const PROXIMITY_RADIUS = 250
 const MAX_SPEED = 95
@@ -445,8 +656,10 @@ interface ParticleState {
   homeY:  number
   vx:     number
   vy:     number
+  baseVx: number
   baseVy: number
   rot:    number
+  vRot:   number
   repelX: number
   repelY: number
   prox:   number
@@ -458,10 +671,24 @@ function clampSpeed(v: number): number {
   return v
 }
 
-function createParticles(specs: ShapeSpec[], width: number, height: number): ParticleState[] {
+function createParticles(
+  specs: ShapeSpec[],
+  width: number,
+  height: number,
+  mode: 'page' | 'section',
+): ParticleState[] {
+  const edgeMargin = mode === 'section' ? 8 : 12
   return specs.map(spec => {
-    const startX = (spec.xPct / 100) * Math.max(320, width - spec.size)
-    const startY = (spec.yPct / 100) * Math.max(60, height - spec.size)
+    const minX = edgeMargin
+    const maxX = Math.max(edgeMargin + 10, width - spec.size - edgeMargin)
+    const startX = minX + (spec.xPct / 100) * (maxX - minX)
+
+    const minY = 6
+    const maxY = Math.max(12, height - spec.size - 6)
+    const startY = mode === 'section'
+      ? minY + (spec.yPct / 100) * (maxY - minY)
+      : (spec.yPct / 100) * Math.max(60, height - spec.size)
+
     return {
       spec,
       x:      startX,
@@ -469,8 +696,10 @@ function createParticles(specs: ShapeSpec[], width: number, height: number): Par
       homeY:  startY,
       vx:     spec.vx,
       vy:     spec.vy,
+      baseVx: spec.vx,
       baseVy: spec.vy,
       rot:    spec.rotate,
+      vRot:   spec.vRot,
       repelX: 0,
       repelY: 0,
       prox:   0,
@@ -495,12 +724,12 @@ function RoamingField({
   pointerRef:      MutableRefObject<PointerState>
   baseRestOpacity: number
 }) {
-  const fieldRef    = useRef<HTMLDivElement>(null)
-  const moverRefs   = useRef<(HTMLDivElement | null)[]>([])
-  const baseRefs    = useRef<(HTMLDivElement | null)[]>([])
-  const accentRefs  = useRef<(HTMLDivElement | null)[]>([])
-  const ringRefs    = useRef<(SVGSVGElement | null)[]>([])
-  const boundsRef   = useRef({ width: 1200, height: mode === 'section' ? 245 : 3200 })
+  const fieldRef     = useRef<HTMLDivElement>(null)
+  const moverRefs    = useRef<(HTMLDivElement | null)[]>([])
+  const baseRefs     = useRef<(HTMLDivElement | null)[]>([])
+  const accentRefs   = useRef<(HTMLDivElement | null)[]>([])
+  const ringRefs     = useRef<(SVGSVGElement | null)[]>([])
+  const boundsRef    = useRef({ width: 1200, height: mode === 'section' ? 245 : 3200 })
   const particlesRef = useRef<ParticleState[] | null>(null)
 
   const [isVisible, setIsVisible] = useState(true)
@@ -519,13 +748,17 @@ function RoamingField({
       const prev = boundsRef.current
       boundsRef.current = { width: nextW, height: nextH }
 
+      const edgeMargin = mode === 'section' ? 8 : 12
+
       if (!particlesRef.current) {
-        particlesRef.current = createParticles(specs, nextW, nextH)
+        particlesRef.current = createParticles(specs, nextW, nextH, mode)
       } else {
         const scaleX = prev.width > 0 ? nextW / prev.width : 1
         particlesRef.current.forEach(p => {
+          const minX = edgeMargin
+          const maxX = Math.max(edgeMargin + 10, nextW - p.spec.size - edgeMargin)
           p.homeY = (p.spec.yPct / 100) * Math.max(60, nextH - p.spec.size)
-          p.x = Math.min(nextW + p.spec.size, Math.max(-p.spec.size, p.x * scaleX))
+          p.x = Math.min(maxX, Math.max(minX, p.x * scaleX))
           if (mode === 'section') {
             p.y = Math.min(Math.max(6, nextH - p.spec.size - 6), Math.max(6, p.y))
           } else {
@@ -565,8 +798,8 @@ function RoamingField({
   /* Re-initialize particle list only when spec set changes */
   useEffect(() => {
     const { width, height } = boundsRef.current
-    particlesRef.current = createParticles(specs, width, height)
-  }, [specs])
+    particlesRef.current = createParticles(specs, width, height, mode)
+  }, [specs, mode])
 
   /* Pause off-screen and background-tab animations */
   useEffect(() => {
@@ -591,14 +824,14 @@ function RoamingField({
     }
   }, [])
 
-  /* Single RAF physics + cursor wake + proximity color illumination loop */
+  /* Single RAF physics + edge-bounce + cursor wake + color illumination loop */
   useEffect(() => {
     const fieldEl = fieldRef.current
     if (!fieldEl) return
 
     if (reducedMotion) {
       const { width, height } = boundsRef.current
-      const list = particlesRef.current ?? createParticles(specs, width, height)
+      const list = particlesRef.current ?? createParticles(specs, width, height, mode)
       particlesRef.current = list
       list.forEach((p, idx) => {
         const moverEl = moverRefs.current[idx]
@@ -620,6 +853,7 @@ function RoamingField({
     let rafId = 0
     let lastTime = performance.now()
     let elapsed = 0
+    const edgeMargin = mode === 'section' ? 8 : 12
 
     const step = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
@@ -646,17 +880,25 @@ function RoamingField({
         const p = particles[i]
         const { spec } = p
 
-        p.vx += (spec.vx - p.vx) * relax
+        p.vx += (p.baseVx - p.vx) * relax
         p.vy += (p.baseVy - p.vy) * relax
 
         p.x += p.vx * dt
-        p.rot += spec.vRot * dt
+        p.rot += p.vRot * dt
 
-        const pad = spec.size + 16
-        if (p.x > width + pad) {
-          p.x = -pad
-        } else if (p.x < -pad) {
-          p.x = width + pad
+        /* Crisp screen/container edge bounce near 0% and 100% */
+        const minX = edgeMargin
+        const maxX = Math.max(edgeMargin + 10, width - spec.size - edgeMargin)
+        if (p.x <= minX) {
+          p.x = minX
+          p.vx = Math.abs(p.vx)
+          p.baseVx = Math.abs(p.baseVx)
+          p.vRot = -p.vRot
+        } else if (p.x >= maxX) {
+          p.x = maxX
+          p.vx = -Math.abs(p.vx)
+          p.baseVx = -Math.abs(p.baseVx)
+          p.vRot = -p.vRot
         }
 
         let waveOffset = 0
@@ -721,8 +963,12 @@ function RoamingField({
         const ringEl = ringRefs.current[i]
 
         if (moverEl) {
-          const drawX = p.x + p.repelX
-          const drawY = p.y + waveOffset + p.repelY
+          const maxDrawX = Math.max(4, width - spec.size - 4)
+          const drawX = Math.min(maxDrawX, Math.max(4, p.x + p.repelX))
+          const rawY = p.y + waveOffset + p.repelY
+          const drawY = mode === 'section'
+            ? Math.min(Math.max(4, height - spec.size - 4), Math.max(4, rawY))
+            : rawY
           const drawRot = p.rot + p.repelX * 0.45
           const scale = 1 + p.prox * 0.16
           moverEl.style.transform = `translate3d(${drawX.toFixed(2)}px, ${drawY.toFixed(2)}px, 0) rotate(${drawRot.toFixed(2)}deg) scale(${scale.toFixed(3)})`

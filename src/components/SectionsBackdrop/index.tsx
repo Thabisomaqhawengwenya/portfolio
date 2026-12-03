@@ -626,19 +626,20 @@ const PROXIMITY_RADIUS = 250
 const MAX_SPEED = 95
 
 interface ParticleState {
-  spec:   ShapeSpec
-  x:      number
-  y:      number
-  homeY:  number
-  vx:     number
-  vy:     number
-  baseVx: number
-  baseVy: number
-  rot:    number
-  vRot:   number
-  repelX: number
-  repelY: number
-  prox:   number
+  spec:       ShapeSpec
+  x:          number
+  y:          number
+  homeY:      number
+  vx:         number
+  vy:         number
+  baseVx:     number
+  baseVy:     number
+  rot:        number
+  vRot:       number
+  repelX:     number
+  repelY:     number
+  prox:       number
+  hasPainted: boolean
 }
 
 function clampSpeed(v: number): number {
@@ -659,28 +660,59 @@ function createParticles(
     const maxX = Math.max(edgeMargin + 10, width - spec.size - edgeMargin - 4)
     const startX = minX + (spec.xPct / 100) * (maxX - minX)
 
-    const minY = 6
-    const maxY = Math.max(12, height - spec.size - 10)
+    const minY = mode === 'section' ? 6 : 16
+    const maxY = Math.max(minY + 10, height - spec.size - 10)
     const startY = mode === 'section'
       ? minY + (spec.yPct / 100) * (maxY - minY)
-      : (spec.yPct / 100) * Math.max(60, height - spec.size - 8)
+      : Math.max(16, (spec.yPct / 100) * Math.max(60, height - spec.size - 12))
 
     return {
       spec,
-      x:      startX,
-      y:      startY,
-      homeY:  startY,
-      vx:     spec.vx,
-      vy:     spec.vy,
-      baseVx: spec.vx,
-      baseVy: spec.vy,
-      rot:    spec.rotate,
-      vRot:   spec.vRot,
-      repelX: 0,
-      repelY: 0,
-      prox:   0,
+      x:          startX,
+      y:          startY,
+      homeY:      startY,
+      vx:         spec.vx,
+      vy:         spec.vy,
+      baseVx:     spec.vx,
+      baseVy:     spec.vy,
+      rot:        spec.rotate,
+      vRot:       spec.vRot,
+      repelX:     0,
+      repelY:     0,
+      prox:       0,
+      hasPainted: false,
     }
   })
+}
+
+function paintParticle(
+  p: ParticleState,
+  moverEl: HTMLDivElement | null,
+  tileEl: HTMLDivElement | null,
+  width: number,
+  height: number,
+  mode: 'page' | 'section',
+  baseRestOpacity: number,
+  waveOffset = 0,
+): void {
+  const maxDrawX = Math.max(4, width - p.spec.size - 8)
+  const drawX = Math.min(maxDrawX, Math.max(4, p.x + p.repelX))
+  const rawY = p.y + waveOffset + p.repelY
+  const minDrawY = mode === 'section' ? 4 : 16
+  const maxDrawY = Math.max(minDrawY, height - p.spec.size - 8)
+  const drawY = Math.min(maxDrawY, Math.max(minDrawY, rawY))
+
+  if (moverEl) {
+    const drawRot = p.rot + p.repelX * 0.45
+    const scale = 1 + p.prox * 0.16
+    moverEl.style.transform = `translate3d(${drawX.toFixed(2)}px, ${drawY.toFixed(2)}px, 0) rotate(${drawRot.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+  }
+
+  if (tileEl) {
+    tileEl.style.opacity = (baseRestOpacity + p.prox * (0.98 - baseRestOpacity)).toFixed(3)
+  }
+
+  p.hasPainted = true
 }
 
 function RoamingField({
@@ -713,7 +745,7 @@ function RoamingField({
   const shadowColor = isMono ? '#F0F0F0' : '#000000'
   const glyphStroke = isMono ? '#F0F0F0' : '#000000'
 
-  /* Sync initial & resize bounds without layout thrash inside RAF */
+  /* Sync initial & resize bounds and paint every tile immediately */
   useEffect(() => {
     const fieldEl = fieldRef.current
     if (!fieldEl) return
@@ -733,7 +765,7 @@ function RoamingField({
         particlesRef.current.forEach(p => {
           const minX = edgeMargin
           const maxX = Math.max(edgeMargin + 10, nextW - p.spec.size - edgeMargin - 4)
-          p.homeY = (p.spec.yPct / 100) * Math.max(60, nextH - p.spec.size - 8)
+          p.homeY = Math.max(16, (p.spec.yPct / 100) * Math.max(60, nextH - p.spec.size - 12))
           p.x = Math.min(maxX, Math.max(minX, p.x * scaleX))
           if (mode === 'section') {
             p.y = Math.min(Math.max(6, nextH - p.spec.size - 10), Math.max(6, p.y))
@@ -743,14 +775,17 @@ function RoamingField({
         })
       }
 
-      if (reducedMotion && particlesRef.current) {
+      if (particlesRef.current) {
         particlesRef.current.forEach((p, idx) => {
-          const moverEl = moverRefs.current[idx]
-          const tileEl = tileRefs.current[idx]
-          if (moverEl) {
-            moverEl.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.spec.rotate}deg)`
-          }
-          if (tileEl) tileEl.style.opacity = String(baseRestOpacity)
+          paintParticle(
+            p,
+            moverRefs.current[idx],
+            tileRefs.current[idx],
+            nextW,
+            nextH,
+            mode,
+            baseRestOpacity,
+          )
         })
       }
     }
@@ -767,11 +802,23 @@ function RoamingField({
     return () => ro.disconnect()
   }, [specs, mode, reducedMotion, baseRestOpacity])
 
-  /* Re-initialize particle list only when spec set changes */
+  /* Re-initialize & immediately paint particle list when spec set changes */
   useEffect(() => {
     const { width, height } = boundsRef.current
-    particlesRef.current = createParticles(specs, width, height, mode)
-  }, [specs, mode])
+    const list = createParticles(specs, width, height, mode)
+    particlesRef.current = list
+    list.forEach((p, idx) => {
+      paintParticle(
+        p,
+        moverRefs.current[idx],
+        tileRefs.current[idx],
+        width,
+        height,
+        mode,
+        baseRestOpacity,
+      )
+    })
+  }, [specs, mode, baseRestOpacity])
 
   /* Pause off-screen and background-tab animations */
   useEffect(() => {
@@ -806,12 +853,15 @@ function RoamingField({
       const list = particlesRef.current ?? createParticles(specs, width, height, mode)
       particlesRef.current = list
       list.forEach((p, idx) => {
-        const moverEl = moverRefs.current[idx]
-        const tileEl = tileRefs.current[idx]
-        if (moverEl) {
-          moverEl.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.spec.rotate}deg)`
-        }
-        if (tileEl) tileEl.style.opacity = String(baseRestOpacity)
+        paintParticle(
+          p,
+          moverRefs.current[idx],
+          tileRefs.current[idx],
+          width,
+          height,
+          mode,
+          baseRestOpacity,
+        )
       })
       return
     }
@@ -885,7 +935,10 @@ function RoamingField({
           }
           waveOffset = Math.sin(elapsed * spec.waveFreq + spec.phase) * spec.waveAmp
         } else {
-          p.y = p.homeY + Math.sin(elapsed * spec.waveFreq + spec.phase) * Math.max(28, spec.waveAmp * 3)
+          p.y = Math.max(
+            16,
+            p.homeY + Math.sin(elapsed * spec.waveFreq + spec.phase) * Math.max(28, spec.waveAmp * 3),
+          )
         }
 
         let targetRepelX = 0
@@ -918,31 +971,23 @@ function RoamingField({
         p.repelY += (targetRepelY - p.repelY) * springLerp
         p.prox += (targetProx - p.prox) * springLerp
 
-        if (mode === 'page') {
+        if (mode === 'page' && p.hasPainted) {
           const screenY = rect.top + p.y
           if (screenY < -280 || screenY > vpH + 280) {
             continue
           }
         }
 
-        const moverEl = moverRefs.current[i]
-        const tileEl = tileRefs.current[i]
-
-        if (moverEl) {
-          const maxDrawX = Math.max(4, width - spec.size - 8)
-          const drawX = Math.min(maxDrawX, Math.max(4, p.x + p.repelX))
-          const rawY = p.y + waveOffset + p.repelY
-          const drawY = mode === 'section'
-            ? Math.min(Math.max(4, height - spec.size - 8), Math.max(4, rawY))
-            : rawY
-          const drawRot = p.rot + p.repelX * 0.45
-          const scale = 1 + p.prox * 0.16
-          moverEl.style.transform = `translate3d(${drawX.toFixed(2)}px, ${drawY.toFixed(2)}px, 0) rotate(${drawRot.toFixed(2)}deg) scale(${scale.toFixed(3)})`
-        }
-
-        if (tileEl) {
-          tileEl.style.opacity = (baseRestOpacity + p.prox * (0.98 - baseRestOpacity)).toFixed(3)
-        }
+        paintParticle(
+          p,
+          moverRefs.current[i],
+          tileRefs.current[i],
+          width,
+          height,
+          mode,
+          baseRestOpacity,
+          waveOffset,
+        )
       }
 
       rafId = requestAnimationFrame(step)

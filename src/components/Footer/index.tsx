@@ -1,8 +1,7 @@
 import styled from 'styled-components'
 import { popSpring } from '../UI'
 import { motion } from 'framer-motion'
-import { FiArrowUp, FiLock } from 'react-icons/fi'
-import { Link } from 'react-router-dom'
+import { FiArrowUp } from 'react-icons/fi'
 
 /* ─── Styled Components ─── */
 const FooterEl = styled.footer`
@@ -74,35 +73,6 @@ const BackTop = styled(motion.button)`
   }
 `
 
-const AdminBtn = styled(motion(Link))`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: ${({ theme }) => theme.typography.fontMono};
-  font-size: ${({ theme }) => theme.typography.sizes.xs};
-  font-weight: ${({ theme }) => theme.typography.weights.bold};
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: ${({ theme }) => theme.colors.text};
-  background: ${({ theme }) => theme.colors.surface};
-  border: 2px solid ${({ theme }) => theme.colors.border};
-  text-decoration: none;
-  padding: 0.45rem 0.85rem;
-  box-shadow: ${({ theme }) => theme.shadows.sm};
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease, color 0.1s ease;
-
-  svg {
-    opacity: 0.8;
-  }
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.accentText ?? theme.colors.text};
-    transform: translate(-2px, -2px);
-    box-shadow: ${({ theme }) => theme.shadows.md};
-  }
-`
-
 const scrollTo = (id: string) =>
   document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: 'smooth' })
 
@@ -113,15 +83,9 @@ export default function Footer() {
       <FooterContainer>
         <FooterBottom>
           <Copyright>
-            © {new Date().getFullYear()} Maqhawe Ngwenya. All rights reserved.
+            © {new Date().getFullYear()} Maqhawe T Ngwenya
           </Copyright>
           <ActionGroup>
-            <AdminBtn
-              to="/admin"
-              whileTap={{ scale: 0.95 }}
-              transition={popSpring}>
-              <FiLock /> Admin
-            </AdminBtn>
             <BackTop
               onClick={() => scrollTo('home')}
               aria-label="Back to top"

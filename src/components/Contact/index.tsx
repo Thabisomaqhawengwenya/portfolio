@@ -577,10 +577,10 @@ export default function Contact() {
           initial="hidden"
           animate={inView ? 'visible' : 'hidden'}>
           <SectionHeader>
-            <SectionEyebrow>Contact & Inquiries</SectionEyebrow>
-            <SectionTitle>Let's Build Together.</SectionTitle>
+            <SectionEyebrow>06 / Contact</SectionEyebrow>
+            <SectionTitle>Get in Touch</SectionTitle>
             <SectionSubtitle>
-              Have a project in mind, an opportunity to discuss, or just want to connect? Reach out below.
+              Open to front-end and junior software developer roles, freelance builds, and collaborations.
             </SectionSubtitle>
           </SectionHeader>
         </motion.div>
@@ -604,7 +604,7 @@ export default function Contact() {
                       id="name"
                       name="name"
                       type="text"
-                      placeholder="e.g. Alex Morgan"
+                      placeholder="Your full name…"
                       value={form.name}
                       onChange={handleChange}
                       required
@@ -617,7 +617,7 @@ export default function Contact() {
                       id="email"
                       name="email"
                       type="email"
-                      placeholder="e.g. alex@example.com"
+                      placeholder="you@company.com…"
                       value={form.email}
                       onChange={handleChange}
                       required
@@ -629,7 +629,7 @@ export default function Contact() {
                     <Textarea
                       id="message"
                       name="message"
-                      placeholder="Tell me about your project, timeline, or inquiry..."
+                      placeholder="Tell me what you're working on…"
                       value={form.message}
                       onChange={handleChange}
                       required

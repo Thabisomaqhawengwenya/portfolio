@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import styled from 'styled-components'
 import { motion, AnimatePresence, useScroll } from 'framer-motion'
+import { FiX } from 'react-icons/fi'
 import { staggerContainer, mobileMenuItem } from '../../styles/animations'
 import { popSpring } from '../UI'
 import ColorPicker from '../ColorPicker'
@@ -21,7 +22,6 @@ const ALL_NAV_ITEMS: NavItemDef[] = [
   { key: 'skills',       label: 'Skills',       href: '#skills',       variant: 'text' },
   { key: 'projects',     label: 'Projects',     href: '#projects',     variant: 'box-flame' },
   { key: 'certificates', label: 'Certificates', href: '#certificates', variant: 'box-plain' },
-  { key: 'faq',          label: 'FAQ',          href: '#faq',          variant: 'text' },
   { key: 'contact',      label: 'Contact',      href: '#contact' },
 ]
 
@@ -98,7 +98,7 @@ const ScrollProgress = styled(motion.div)`
 `
 
 const Logo = styled(motion.button)`
-  font-family: Georgia, 'Times New Roman', ${({ theme }) => theme.typography.fontDisplay};
+  font-family: ${({ theme }) => theme.typography.fontDisplay};
   font-size: 1.35rem;
   font-weight: 800;
   background: #62D8F9;
@@ -561,8 +561,11 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.25 }}>
-            <MobileClose onClick={() => setMenuOpen(false)} whileTap={{ scale: 0.94 }}>
-              ✕
+            <MobileClose
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close navigation menu"
+              whileTap={{ scale: 0.94 }}>
+              <FiX size={20} aria-hidden="true" />
             </MobileClose>
             <motion.div
               variants={staggerContainer}

@@ -840,15 +840,14 @@ export default function Projects() {
     }
   }
 
-  /* Tab active colours cycle through the accent palette */
+  /* Tab active colours cycle through the Pop Neo-Brutalist accent palette */
   const TAB_COLORS = isMonoTheme
     ? categories.map(() => ({ bg: accent.primary, fg: accent.textColor }))
     : [
-        { bg: '#FFE500', fg: '#000' },
-        { bg: '#FF3C2F', fg: '#fff' },
-        { bg: '#0047FF', fg: '#fff' },
-        { bg: '#00C853', fg: '#000' },
-        { bg: '#FFE500', fg: '#000' },
+        { bg: '#FFDC26', fg: '#000000' },
+        { bg: '#62D8F9', fg: '#000000' },
+        { bg: '#A6ECD3', fg: '#000000' },
+        { bg: '#FF689B', fg: '#000000' },
       ]
 
   const activeVariants = prefersReducedMotion ? reducedPageVariants : bookPageVariants
@@ -860,10 +859,10 @@ export default function Projects() {
         <motion.div ref={ref}
           variants={fadeUp} initial="hidden" animate={inView ? 'visible' : 'hidden'}>
           <SectionHeader>
-            <SectionEyebrow>Projects</SectionEyebrow>
-            <SectionTitle>Things I've built.</SectionTitle>
+            <SectionEyebrow>04 / Work</SectionEyebrow>
+            <SectionTitle>Selected Projects</SectionTitle>
             <SectionSubtitle>
-              A selection of projects from my training and personal development.
+              Real applications built across client work, training, and side builds.
             </SectionSubtitle>
           </SectionHeader>
         </motion.div>

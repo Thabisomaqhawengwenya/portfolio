@@ -50,12 +50,13 @@ export const SectionEyebrow = styled.p`
   font-weight: ${({ theme }) => theme.typography.weights.bold};
   letter-spacing: ${({ theme }) => theme.typography.letterSpacings.wider};
   text-transform: uppercase;
-  color: ${({ theme }) => theme.accentText ?? theme.colors.text};
-  background: ${({ theme }) => theme.colors.primary};
-  display: inline-block;
-  padding: 0.2rem 0.6rem;
+  color: ${({ theme }) => theme.colors.textMuted};
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
   margin-bottom: ${({ theme }) => theme.spacing['4']};
-  border: 2px solid ${({ theme }) => theme.colors.border};
+  border-bottom: 3px solid ${({ theme }) => theme.colors.primary};
 `
 
 export const SectionTitle = styled.h2`
@@ -65,6 +66,7 @@ export const SectionTitle = styled.h2`
   line-height: ${({ theme }) => theme.typography.lineHeights.tight};
   color: ${({ theme }) => theme.colors.text};
   letter-spacing: ${({ theme }) => theme.typography.letterSpacings.tight};
+  text-wrap: balance;
 `
 
 export const SectionSubtitle = styled.p`
@@ -74,6 +76,7 @@ export const SectionSubtitle = styled.p`
   max-width: 540px;
   line-height: ${({ theme }) => theme.typography.lineHeights.relaxed};
   font-weight: ${({ theme }) => theme.typography.weights.medium};
+  text-wrap: pretty;
 `
 
 /* ─── Divider ─── */

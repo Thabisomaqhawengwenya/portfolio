@@ -1,6 +1,6 @@
 import styled from 'styled-components'
 import { motion } from 'framer-motion'
-import { FiArrowDown, FiArrowRight, FiDownload } from 'react-icons/fi'
+import { FiArrowDown, FiArrowRight, FiDownload, FiMapPin } from 'react-icons/fi'
 import { heroContainer, heroItem, scaleIn } from '../../styles/animations'
 import { popSpring } from '../UI'
 import ParticlePortrait from '../ParticlePortrait'
@@ -244,9 +244,13 @@ export default function Hero() {
   const { heroContent, settings, sectionVisibility } = usePublicData()
 
   /* Use admin-managed content with sensible fallbacks */
-  const greeting  = heroContent.greeting  || 'Hello, World'
-  const role      = heroContent.role      || 'Front-End Developer | Junior Software Developer building responsive web interfaces and user-friendly applications with HTML, CSS, JavaScript, and React.js.'
-  const cvUrl     = heroContent.cvUrl     || '/Maqhawe-Ngwenya-CV.pdf'
+  const rawGreeting = (heroContent.greeting || '').trim()
+  const greeting =
+    !rawGreeting || /^hello,?\s*world!?$/i.test(rawGreeting)
+      ? settings.location || 'Bulawayo, Zimbabwe'
+      : rawGreeting
+  const role  = heroContent.role  || 'Front-End Developer | Junior Software Developer building responsive web interfaces and user-friendly applications with HTML, CSS, JavaScript, and React.js.'
+  const cvUrl = heroContent.cvUrl || '/Maqhawe-Ngwenya-CV.pdf'
 
   return (
     <HeroSection id="home">
@@ -254,7 +258,8 @@ export default function Hero() {
         {/* Content */}
         <HeroContent variants={heroContainer} initial="hidden" animate="visible">
           <Greeting variants={heroItem}>
-            👋 {greeting}
+            <FiMapPin size={13} aria-hidden="true" />
+            {greeting}
           </Greeting>
 
           <HeroTitle variants={heroItem} aria-label="Maqhawe Thabiso Ngwenya">
@@ -267,7 +272,16 @@ export default function Hero() {
           </HeroSubtitle>
 
           <HeroActions variants={heroItem}>
-            {sectionVisibility.contact ? (
+            {sectionVisibility.projects ? (
+              <PrimaryBtn
+                href="#projects"
+                onClick={e => { e.preventDefault(); scrollToProjects() }}
+                whileHover={{ scale: 1.06, y: -4 }}
+                whileTap={{ scale: 0.94 }}
+                transition={popSpring}>
+                View Projects <FiArrowDown />
+              </PrimaryBtn>
+            ) : sectionVisibility.contact ? (
               <PrimaryBtn
                 href="#contact"
                 onClick={e => { e.preventDefault(); scrollToContact() }}
@@ -285,16 +299,6 @@ export default function Hero() {
                 transition={popSpring}>
                 Email Me <FiArrowRight />
               </PrimaryBtn>
-            )}
-            {sectionVisibility.projects && (
-              <SecondaryBtn
-                href="#projects"
-                onClick={e => { e.preventDefault(); scrollToProjects() }}
-                whileHover={{ scale: 1.06, y: -4 }}
-                whileTap={{ scale: 0.94 }}
-                transition={popSpring}>
-                View Projects <FiArrowDown />
-              </SecondaryBtn>
             )}
             <SecondaryBtn
               as="a"

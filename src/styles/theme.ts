@@ -115,10 +115,10 @@ export const theme = {
     hover:  '7px 7px 0px #000000',
   },
   transitions: {
-    fast:   'all 0.1s ease',
-    base:   'all 0.18s ease',
-    slow:   'all 0.3s ease',
-    spring: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+    fast:   'transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease, color 0.1s ease',
+    base:   'transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease',
+    slow:   'transform 0.3s ease, opacity 0.3s ease',
+    spring: 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
   },
   zIndex: {
     base:    0,

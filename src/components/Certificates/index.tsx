@@ -14,9 +14,9 @@ import { useAccent } from '../../styles/ThemeContext'
 import { usePublicData } from '../../styles/PublicDataContext'
 import type { Certificate } from '../../types'
 
-/* Multi-colour palette for non-mono themes */
-const CARD_ACCENTS = ['#FFE500', '#FF3C2F', '#0047FF', '#00C853', '#FFE500', '#FF3C2F']
-const CARD_TEXT    = ['#000000', '#ffffff', '#ffffff', '#000000', '#000000', '#ffffff']
+/* Multi-colour palette unified to Pop Neo-Brutalist palette */
+const CARD_ACCENTS = ['#FFDC26', '#62D8F9', '#A6ECD3', '#FF689B']
+const CARD_TEXT    = ['#000000', '#000000', '#000000', '#000000']
 
 /* ─── Styled Components ─── */
 const CertificatesGrid = styled(motion.div)`
@@ -274,10 +274,10 @@ export default function Certificates() {
           initial="hidden"
           animate={inView ? 'visible' : 'hidden'}>
           <SectionHeader>
-            <SectionEyebrow>Credentials & Licenses</SectionEyebrow>
-            <SectionTitle>Certified Skills.</SectionTitle>
+            <SectionEyebrow>05 / Credentials</SectionEyebrow>
+            <SectionTitle>Certificates</SectionTitle>
             <SectionSubtitle>
-              Industry certifications and technical credentials validating full-stack engineering proficiency.
+              Verified training and technical credentials.
             </SectionSubtitle>
           </SectionHeader>
         </motion.div>

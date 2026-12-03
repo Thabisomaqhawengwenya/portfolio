@@ -17,7 +17,6 @@ import Journey  from './components/Journey'
 import Skills   from './components/Skills'
 import Projects from './components/Projects'
 import Certificates from './components/Certificates'
-import FAQ          from './components/FAQ'
 import Contact      from './components/Contact'
 import Footer       from './components/Footer'
 
@@ -126,7 +125,6 @@ function PortfolioApp() {
           {sectionVisibility.skills && <Skills />}
           {sectionVisibility.projects && <Projects />}
           {sectionVisibility.certificates && <Certificates />}
-          {sectionVisibility.faq && <FAQ />}
           {sectionVisibility.contact && <Contact />}
         </SectionsBackdrop>
       </main>

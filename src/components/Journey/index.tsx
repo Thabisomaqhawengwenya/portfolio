@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import styled from 'styled-components'
 import { motion, useInView } from 'framer-motion'
+import { FiMapPin } from 'react-icons/fi'
 import { Container, Section, SectionHeader, SectionEyebrow, SectionTitle, SectionSubtitle, Tag } from '../UI'
 import { SectionDoodles } from '../SectionsBackdrop'
 import { fadeUp, slideLeft } from '../../styles/animations'
@@ -9,17 +10,17 @@ import { useAccent }     from '../../styles/ThemeContext'
 import { usePublicData } from '../../styles/PublicDataContext'
 import type { ExperienceItem } from '../../types'
 
-/* Per-type accent colours used in non-mono themes */
+/* Per-type accent colours unified to Pop Neo-Brutalist palette */
 const TYPE_ACCENT: Record<ExperienceItem['type'], string> = {
-  education: '#FFE500',
-  project:   '#FF3C2F',
-  work:      '#0047FF',
-  milestone: '#00C853',
+  education: '#FFDC26',
+  work:      '#62D8F9',
+  project:   '#FF689B',
+  milestone: '#A6ECD3',
 }
 const TYPE_TEXT: Record<ExperienceItem['type'], string> = {
   education: '#000000',
-  project:   '#ffffff',
-  work:      '#ffffff',
+  work:      '#000000',
+  project:   '#000000',
   milestone: '#000000',
 }
 
@@ -162,10 +163,10 @@ export default function Journey() {
         <motion.div ref={headerRef}
           variants={fadeUp} initial="hidden" animate={headerView ? 'visible' : 'hidden'}>
           <SectionHeader>
-            <SectionEyebrow>Journey</SectionEyebrow>
-            <SectionTitle>Where I've been,<br />what I've built.</SectionTitle>
+            <SectionEyebrow>02 / Journey</SectionEyebrow>
+            <SectionTitle>Experience &amp; Training</SectionTitle>
             <SectionSubtitle>
-              My work experience, volunteer teaching, and software development training.
+              Work experience, volunteer teaching, and software engineering training.
             </SectionSubtitle>
           </SectionHeader>
         </motion.div>
@@ -217,8 +218,12 @@ function TimelineItem({ item, index }: { item: ExperienceItem; index: number }) 
             {item.type}
           </TypePill>
           {item.location && (
-            <ItemDate $color={dateColor} style={{ marginTop: '0.5rem', display: 'block', fontSize: '0.7rem' }}>
-              📍 {item.location}
+            <ItemDate
+              $color={dateColor}
+              style={{ marginTop: '0.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.7rem' }}
+            >
+              <FiMapPin size={11} aria-hidden="true" />
+              {item.location}
             </ItemDate>
           )}
         </div>

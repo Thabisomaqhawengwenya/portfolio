@@ -10,22 +10,22 @@ import { usePublicData } from '../../styles/PublicDataContext'
 import { getSkillIcon }  from './skillIcons'
 import type { SkillCategory } from '../../types'
 
-/* Category colour palette for non-mono themes */
+/* Category colour palette unified to Pop Neo-Brutalist palette */
 const CAT_COLORS: Record<string, string> = {
-  Frontend:     '#FFE500',
-  Backend:      '#FF3C2F',
-  Database:     '#0047FF',
-  Tools:        '#00C853',
-  Design:       '#FF6B9D',
-  Other:        '#FFE500',
-  All:          '#FFE500',
+  Frontend:     '#FFDC26',
+  Backend:      '#62D8F9',
+  Database:     '#A6ECD3',
+  Tools:        '#FF689B',
+  Design:       '#FFDC26',
+  Other:        '#62D8F9',
+  All:          '#FFDC26',
 }
 const CAT_TEXT: Record<string, string> = {
   Frontend:     '#000000',
-  Backend:      '#ffffff',
-  Database:     '#ffffff',
+  Backend:      '#000000',
+  Database:     '#000000',
   Tools:        '#000000',
-  Design:       '#ffffff',
+  Design:       '#000000',
   Other:        '#000000',
   All:          '#000000',
 }
@@ -165,10 +165,10 @@ export default function Skills() {
         <motion.div ref={ref}
           variants={fadeUp} initial="hidden" animate={inView ? 'visible' : 'hidden'}>
           <SectionHeader>
-            <SectionEyebrow>Skills</SectionEyebrow>
-            <SectionTitle>Technologies I work with.</SectionTitle>
+            <SectionEyebrow>03 / Skills</SectionEyebrow>
+            <SectionTitle>Tools &amp; Stack</SectionTitle>
             <SectionSubtitle>
-              A focused stack built through real project work.
+              Day-to-day languages, frameworks, and design tools.
             </SectionSubtitle>
           </SectionHeader>
         </motion.div>

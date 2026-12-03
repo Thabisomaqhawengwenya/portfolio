@@ -433,8 +433,8 @@ export default function About() {
         <motion.div ref={ref}
           variants={fadeUp} initial="hidden" animate={inView ? 'visible' : 'hidden'}>
           <SectionHeader>
-            <SectionEyebrow>About</SectionEyebrow>
-            <SectionTitle>A developer who cares about the craft.</SectionTitle>
+            <SectionEyebrow>01 / About</SectionEyebrow>
+            <SectionTitle>Front-end engineer based in Bulawayo</SectionTitle>
           </SectionHeader>
         </motion.div>
 
@@ -622,7 +622,7 @@ export default function About() {
               animate={inView ? 'visible' : 'hidden'}
               transition={{ delay: 0.3 }}>
               <Quote>
-                "Coding for a better tomorrow."
+                "Clean interfaces, real users, zero shortcuts."
               </Quote>
             </QuoteBlock>
 

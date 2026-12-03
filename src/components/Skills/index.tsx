@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import styled from 'styled-components'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Container, Section, SectionHeader, SectionEyebrow, SectionTitle, SectionSubtitle, popSpring } from '../UI'
+import { SectionDoodles } from '../SectionsBackdrop'
 import { fadeUp } from '../../styles/animations'
 import { skillGroups as staticSkills } from '../../data/skills'
 import { useAccent }     from '../../styles/ThemeContext'
@@ -160,6 +161,7 @@ export default function Skills() {
   return (
     <Section id="skills">
       <Container>
+        <SectionDoodles variant="skills" />
         <motion.div ref={ref}
           variants={fadeUp} initial="hidden" animate={inView ? 'visible' : 'hidden'}>
           <SectionHeader>

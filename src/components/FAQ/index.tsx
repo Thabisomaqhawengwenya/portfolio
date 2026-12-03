@@ -10,6 +10,7 @@ import {
   SectionTitle,
   SectionSubtitle,
 } from '../UI'
+import { SectionDoodles } from '../SectionsBackdrop'
 import { fadeUp, staggerContainer, staggerItem } from '../../styles/animations'
 
 interface FAQItem {
@@ -180,6 +181,7 @@ export default function FAQ() {
   return (
     <Section id="faq">
       <Container>
+        <SectionDoodles variant="faq" />
         <motion.div
           ref={ref}
           variants={fadeUp}

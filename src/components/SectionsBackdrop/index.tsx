@@ -1,4 +1,12 @@
-import { useEffect, useRef, useCallback, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from 'react'
 import styled, { keyframes } from 'styled-components'
 import {
   motion,
@@ -10,18 +18,39 @@ import {
 import { useAccent } from '../../styles/ThemeContext'
 
 /* ─────────────────────────────────────────────────────────────
-   SHAPES & PLACEMENT DATA
-   Tucked cleanly in the left/right outer gutters of sections
-   2..last so copy, borders, and cards stay crisp and legible.
+   14 CRISP CODING ILLUSTRATION TYPES
 ───────────────────────────────────────────────────────────── */
-type ShapeKind = 'code' | 'terminal' | 'braces' | 'browser' | 'nodes' | 'git'
+type ShapeKind =
+  | 'code'
+  | 'terminal'
+  | 'braces'
+  | 'browser'
+  | 'nodes'
+  | 'git'
+  | 'database'
+  | 'cpu'
+  | 'bug'
+  | 'api'
+  | 'layers'
+  | 'keycap'
+  | 'folder'
+  | 'cursor'
+
+export type SectionDoodleVariant =
+  | 'about'
+  | 'journey'
+  | 'skills'
+  | 'projects'
+  | 'certificates'
+  | 'faq'
+  | 'contact'
 
 interface ShapeSpec {
   id:       string
   kind:     ShapeKind
   top:      string
-  side:     'left' | 'right'
-  offset:   string
+  left?:    string
+  right?:   string
   size:     number
   rotate:   number
   accent:   string
@@ -31,23 +60,82 @@ interface ShapeSpec {
 }
 
 const BACKDROP_SHAPES: ShapeSpec[] = [
-  { id: 's-01', kind: 'code',     top: '3%',   side: 'left',  offset: '2.2%', size: 52, rotate: -10, accent: '#62D8F9', ring: true,  floatSec: 7.2, floatDel: 0.0 },
-  { id: 's-02', kind: 'terminal', top: '6%',   side: 'right', offset: '2.5%', size: 48, rotate: 8,   accent: '#FFDC26',              floatSec: 6.4, floatDel: 0.8 },
-  { id: 's-03', kind: 'braces',   top: '13%',  side: 'left',  offset: '3.6%', size: 44, rotate: 6,   accent: '#A6ECD3',              floatSec: 8.0, floatDel: 1.4 },
-  { id: 's-04', kind: 'nodes',    top: '18%',  side: 'right', offset: '2.0%', size: 50, rotate: -12, accent: '#62D8F9', ring: true,  floatSec: 7.5, floatDel: 0.4 },
-  { id: 's-05', kind: 'browser',  top: '25%',  side: 'left',  offset: '1.8%', size: 58, rotate: -6,  accent: '#FFDC26',              floatSec: 6.8, floatDel: 1.9 },
-  { id: 's-06', kind: 'git',      top: '31%',  side: 'right', offset: '3.4%', size: 46, rotate: 11,  accent: '#A6ECD3',              floatSec: 7.8, floatDel: 0.5 },
-  { id: 's-07', kind: 'terminal', top: '38%',  side: 'left',  offset: '2.8%', size: 48, rotate: 9,   accent: '#62D8F9',              floatSec: 6.2, floatDel: 1.1 },
-  { id: 's-08', kind: 'code',     top: '44%',  side: 'right', offset: '2.2%', size: 54, rotate: -8,  accent: '#FFDC26', ring: true,  floatSec: 7.4, floatDel: 2.0 },
-  { id: 's-09', kind: 'nodes',    top: '51%',  side: 'left',  offset: '2.0%', size: 46, rotate: -11, accent: '#A6ECD3',              floatSec: 8.2, floatDel: 0.3 },
-  { id: 's-10', kind: 'browser',  top: '57%',  side: 'right', offset: '2.8%', size: 56, rotate: 7,   accent: '#62D8F9',              floatSec: 6.9, floatDel: 1.5 },
-  { id: 's-11', kind: 'git',      top: '64%',  side: 'left',  offset: '3.4%', size: 46, rotate: -7,  accent: '#FFDC26',              floatSec: 7.1, floatDel: 0.9 },
-  { id: 's-12', kind: 'braces',   top: '70%',  side: 'right', offset: '2.4%', size: 44, rotate: 10,  accent: '#A6ECD3', ring: true,  floatSec: 7.9, floatDel: 1.7 },
-  { id: 's-13', kind: 'terminal', top: '77%',  side: 'left',  offset: '2.4%', size: 50, rotate: -9,  accent: '#62D8F9',              floatSec: 6.6, floatDel: 0.2 },
-  { id: 's-14', kind: 'code',     top: '83%',  side: 'right', offset: '2.6%', size: 52, rotate: 8,   accent: '#FFDC26',              floatSec: 7.3, floatDel: 1.2 },
-  { id: 's-15', kind: 'browser',  top: '90%',  side: 'left',  offset: '2.0%', size: 56, rotate: 6,   accent: '#A6ECD3',              floatSec: 8.1, floatDel: 0.6 },
-  { id: 's-16', kind: 'nodes',    top: '95%',  side: 'right', offset: '2.2%', size: 48, rotate: -10, accent: '#62D8F9', ring: true,  floatSec: 6.7, floatDel: 1.8 },
+  { id: 's-01', kind: 'code',     top: '3%',   left:  '2.2%', size: 50, rotate: -10, accent: '#62D8F9', ring: true,  floatSec: 7.2, floatDel: 0.0 },
+  { id: 's-02', kind: 'database', top: '6%',   right: '2.4%', size: 46, rotate: 8,   accent: '#FFDC26',              floatSec: 6.4, floatDel: 0.8 },
+  { id: 's-03', kind: 'braces',   top: '13%',  left:  '3.4%', size: 44, rotate: 6,   accent: '#A6ECD3',              floatSec: 8.0, floatDel: 1.4 },
+  { id: 's-04', kind: 'cpu',      top: '18%',  right: '2.0%', size: 50, rotate: -12, accent: '#62D8F9', ring: true,  floatSec: 7.5, floatDel: 0.4 },
+  { id: 's-05', kind: 'browser',  top: '25%',  left:  '1.8%', size: 56, rotate: -6,  accent: '#FFDC26',              floatSec: 6.8, floatDel: 1.9 },
+  { id: 's-06', kind: 'git',      top: '31%',  right: '3.2%', size: 46, rotate: 11,  accent: '#A6ECD3',              floatSec: 7.8, floatDel: 0.5 },
+  { id: 's-07', kind: 'terminal', top: '38%',  left:  '2.6%', size: 48, rotate: 9,   accent: '#FF689B',              floatSec: 6.2, floatDel: 1.1 },
+  { id: 's-08', kind: 'api',      top: '44%',  right: '2.2%', size: 52, rotate: -8,  accent: '#FFDC26', ring: true,  floatSec: 7.4, floatDel: 2.0 },
+  { id: 's-09', kind: 'layers',   top: '51%',  left:  '2.0%', size: 48, rotate: -11, accent: '#A6ECD3',              floatSec: 8.2, floatDel: 0.3 },
+  { id: 's-10', kind: 'keycap',   top: '57%',  right: '2.6%', size: 50, rotate: 7,   accent: '#62D8F9',              floatSec: 6.9, floatDel: 1.5 },
+  { id: 's-11', kind: 'bug',      top: '64%',  left:  '3.2%', size: 46, rotate: -7,  accent: '#FFDC26',              floatSec: 7.1, floatDel: 0.9 },
+  { id: 's-12', kind: 'folder',   top: '70%',  right: '2.4%', size: 48, rotate: 10,  accent: '#A6ECD3', ring: true,  floatSec: 7.9, floatDel: 1.7 },
+  { id: 's-13', kind: 'nodes',    top: '77%',  left:  '2.2%', size: 48, rotate: -9,  accent: '#62D8F9',              floatSec: 6.6, floatDel: 0.2 },
+  { id: 's-14', kind: 'cursor',   top: '83%',  right: '2.6%', size: 46, rotate: 8,   accent: '#FF689B',              floatSec: 7.3, floatDel: 1.2 },
+  { id: 's-15', kind: 'browser',  top: '90%',  left:  '2.0%', size: 54, rotate: 6,   accent: '#A6ECD3',              floatSec: 8.1, floatDel: 0.6 },
+  { id: 's-16', kind: 'terminal', top: '95%',  right: '2.2%', size: 48, rotate: -10, accent: '#62D8F9', ring: true,  floatSec: 6.7, floatDel: 1.8 },
 ]
+
+/* Curated header-zone constellations inside each post-Hero section */
+const SECTION_CONSTELLATIONS: Record<SectionDoodleVariant, ShapeSpec[]> = {
+  about: [
+    { id: 'ab-1', kind: 'code',     top: '4px',   right: '28%', size: 54, rotate: -9,  accent: '#FFDC26', ring: true, floatSec: 7.0, floatDel: 0.1 },
+    { id: 'ab-2', kind: 'layers',   top: '84px',  right: '18%', size: 46, rotate: 11,  accent: '#62D8F9',             floatSec: 6.4, floatDel: 0.9 },
+    { id: 'ab-3', kind: 'keycap',   top: '18px',  right: '5%',  size: 50, rotate: -6,  accent: '#A6ECD3',             floatSec: 7.8, floatDel: 1.5 },
+    { id: 'ab-4', kind: 'braces',   top: '112px', right: '2%',  size: 44, rotate: 14,  accent: '#FF689B',             floatSec: 6.9, floatDel: 0.4 },
+  ],
+  journey: [
+    { id: 'jn-1', kind: 'git',      top: '6px',   right: '27%', size: 52, rotate: -8,  accent: '#FFDC26', ring: true, floatSec: 7.3, floatDel: 0.2 },
+    { id: 'jn-2', kind: 'terminal', top: '98px',  right: '16%', size: 48, rotate: 9,   accent: '#62D8F9',             floatSec: 6.5, floatDel: 1.1 },
+    { id: 'jn-3', kind: 'folder',   top: '14px',  right: '4%',  size: 50, rotate: -11, accent: '#A6ECD3',             floatSec: 7.6, floatDel: 0.6 },
+    { id: 'jn-4', kind: 'nodes',    top: '118px', right: '2%',  size: 46, rotate: 12,  accent: '#FFDC26', ring: true, floatSec: 8.1, floatDel: 1.7 },
+  ],
+  skills: [
+    { id: 'sk-1', kind: 'cpu',      top: '2px',   right: '26%', size: 54, rotate: -10, accent: '#62D8F9', ring: true, floatSec: 6.8, floatDel: 0.3 },
+    { id: 'sk-2', kind: 'database', top: '86px',  right: '15%', size: 48, rotate: 8,   accent: '#A6ECD3',             floatSec: 7.4, floatDel: 1.2 },
+    { id: 'sk-3', kind: 'api',      top: '12px',  right: '3%',  size: 52, rotate: 10,  accent: '#FFDC26',             floatSec: 6.3, floatDel: 0.7 },
+    { id: 'sk-4', kind: 'bug',      top: '104px', right: '1%',  size: 44, rotate: -12, accent: '#FF689B',             floatSec: 7.9, floatDel: 1.8 },
+  ],
+  projects: [
+    { id: 'pr-1', kind: 'browser',  top: '0px',   right: '27%', size: 58, rotate: -7,  accent: '#FFDC26', ring: true, floatSec: 7.1, floatDel: 0.0 },
+    { id: 'pr-2', kind: 'cursor',   top: '88px',  right: '17%', size: 46, rotate: 12,  accent: '#62D8F9',             floatSec: 6.6, floatDel: 1.0 },
+    { id: 'pr-3', kind: 'code',     top: '16px',  right: '4%',  size: 50, rotate: 9,   accent: '#A6ECD3',             floatSec: 7.7, floatDel: 1.6 },
+    { id: 'pr-4', kind: 'layers',   top: '102px', right: '2%',  size: 46, rotate: -10, accent: '#FF689B',             floatSec: 6.9, floatDel: 0.5 },
+  ],
+  certificates: [
+    { id: 'ct-1', kind: 'keycap',   top: '4px',   right: '26%', size: 50, rotate: -8,  accent: '#A6ECD3', ring: true, floatSec: 7.4, floatDel: 0.4 },
+    { id: 'ct-2', kind: 'git',      top: '86px',  right: '15%', size: 46, rotate: 10,  accent: '#FFDC26',             floatSec: 6.7, floatDel: 1.3 },
+    { id: 'ct-3', kind: 'terminal', top: '14px',  right: '3%',  size: 50, rotate: -10, accent: '#62D8F9',             floatSec: 7.9, floatDel: 0.8 },
+  ],
+  faq: [
+    { id: 'fq-1', kind: 'braces',   top: '10px',  left:  '2%',  size: 46, rotate: -12, accent: '#62D8F9',             floatSec: 7.2, floatDel: 0.2 },
+    { id: 'fq-2', kind: 'bug',      top: '108px', left:  '8%',  size: 42, rotate: 10,  accent: '#FFDC26', ring: true, floatSec: 6.5, floatDel: 1.4 },
+    { id: 'fq-3', kind: 'api',      top: '12px',  right: '3%',  size: 48, rotate: 9,   accent: '#A6ECD3', ring: true, floatSec: 7.6, floatDel: 0.6 },
+    { id: 'fq-4', kind: 'cursor',   top: '106px', right: '8%',  size: 44, rotate: -10, accent: '#FF689B',             floatSec: 6.8, floatDel: 1.7 },
+  ],
+  contact: [
+    { id: 'cn-1', kind: 'api',      top: '6px',   right: '26%', size: 52, rotate: -9,  accent: '#62D8F9', ring: true, floatSec: 7.0, floatDel: 0.3 },
+    { id: 'cn-2', kind: 'folder',   top: '90px',  right: '15%', size: 48, rotate: 8,   accent: '#FFDC26',             floatSec: 6.4, floatDel: 1.1 },
+    { id: 'cn-3', kind: 'nodes',    top: '12px',  right: '3%',  size: 50, rotate: -11, accent: '#A6ECD3',             floatSec: 7.8, floatDel: 0.7 },
+    { id: 'cn-4', kind: 'terminal', top: '102px', right: '2%',  size: 46, rotate: 12,  accent: '#FF689B',             floatSec: 6.9, floatDel: 1.6 },
+  ],
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SHARED POINTER CONTEXT
+───────────────────────────────────────────────────────────── */
+type PointerSubscriber = (clientX: number, clientY: number, active: boolean) => void
+
+interface BackdropCtxValue {
+  subscribe:     (fn: PointerSubscriber) => () => void
+  strokeInk:     string
+  isMono:        boolean
+  reducedMotion: boolean
+}
+
+const BackdropContext = createContext<BackdropCtxValue | null>(null)
 
 /* ─────────────────────────────────────────────────────────────
    STYLED LAYERS
@@ -80,20 +168,35 @@ const ContentLayer = styled.div`
   z-index: 1;
 `
 
+const SectionConstellationLayer = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 210px;
+  z-index: 0;
+  pointer-events: none;
+
+  @media (max-width: 960px) {
+    display: none;
+  }
+`
+
 const ShapeAnchor = styled.div<{
   $top:    string
-  $side:   'left' | 'right'
-  $offset: string
+  $left?:  string
+  $right?: string
 }>`
   position: absolute;
   top: ${({ $top }) => $top};
-  ${({ $side, $offset }) => `${$side}: ${$offset};`}
+  ${({ $left }) => ($left ? `left: ${$left};` : '')}
+  ${({ $right }) => ($right ? `right: ${$right};` : '')}
   pointer-events: none;
   user-select: none;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.xl}) {
-    opacity: 0.72;
-    transform: scale(0.84);
+    opacity: 0.78;
+    transform: scale(0.86);
   }
 `
 
@@ -140,7 +243,7 @@ const OrbitRing = styled(motion.svg)`
 `
 
 /* ─────────────────────────────────────────────────────────────
-   CRISP 2PX VECTOR ILLUSTRATIONS (OPTION 2 DESIGN)
+   CRISP 2PX VECTOR CODING ILLUSTRATIONS (14 TYPES)
 ───────────────────────────────────────────────────────────── */
 function ShapeGraphic({
   kind,
@@ -155,6 +258,7 @@ function ShapeGraphic({
 }) {
   const sw = 2.2
   const fill = fillColor ?? 'none'
+  const dotFill = fillColor && fillColor !== 'none' ? fillColor : '#FFFFFF'
 
   switch (kind) {
     case 'code':
@@ -193,7 +297,7 @@ function ShapeGraphic({
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="24" cy="24" r="2.2" fill={fill !== 'none' ? strokeColor : 'none'} stroke={strokeColor} strokeWidth={1.8} />
+          <circle cx="24" cy="24" r="2.4" fill={fill !== 'none' ? fill : 'none'} stroke={strokeColor} strokeWidth={1.9} />
         </svg>
       )
 
@@ -218,10 +322,10 @@ function ShapeGraphic({
           <line x1="38" y1="24" x2="24" y2="38" stroke={strokeColor} strokeWidth={sw} />
           <line x1="24" y1="38" x2="10" y2="24" stroke={strokeColor} strokeWidth={sw} />
           <line x1="10" y1="24" x2="24" y2="10" stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="24" cy="10" r="3.5" fill={fill !== 'none' ? fill : '#FFFFFF'} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="38" cy="24" r="3.5" fill={fill !== 'none' ? fill : '#FFFFFF'} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="24" cy="38" r="3.5" fill={fill !== 'none' ? fill : '#FFFFFF'} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="10" cy="24" r="3.5" fill={fill !== 'none' ? fill : '#FFFFFF'} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="24" cy="10" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="38" cy="24" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="24" cy="38" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="10" cy="24" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
         </svg>
       )
 
@@ -235,16 +339,104 @@ function ShapeGraphic({
           <circle cx="32" cy="14" r="4" fill={fill} stroke={strokeColor} strokeWidth={sw} />
         </svg>
       )
+
+    case 'database':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path
+            d="M10 13V35C10 38.3137 16.268 41 24 41C31.732 41 38 38.3137 38 35V13"
+            fill={fill}
+            stroke={strokeColor}
+            strokeWidth={sw}
+          />
+          <ellipse cx="24" cy="13" rx="14" ry="5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <path d="M10 24C10 26.7614 16.268 29 24 29C31.732 29 38 26.7614 38 24" stroke={strokeColor} strokeWidth={sw} />
+        </svg>
+      )
+
+    case 'cpu':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="13" y="13" width="22" height="22" rx="3" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <rect x="19" y="19" width="10" height="10" rx="1.5" stroke={strokeColor} strokeWidth={1.8} />
+          <path d="M19 6V13M29 6V13M19 35V42M29 35V42M6 19H13M6 29H13M35 19H42M35 29H42" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+        </svg>
+      )
+
+    case 'bug':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="15" y="15" width="18" height="22" rx="9" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <line x1="15" y1="22" x2="33" y2="22" stroke={strokeColor} strokeWidth={sw} />
+          <line x1="24" y1="22" x2="24" y2="37" stroke={strokeColor} strokeWidth={1.8} />
+          <path d="M18 11L21 15M30 11L27 15" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <path d="M8 20H15M7 27H15M9 34L16 32M40 20H33M41 27H33M39 34L32 32" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+        </svg>
+      )
+
+    case 'api':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="6" y="10" width="36" height="28" rx="4" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <path d="M15 19H31L26 14" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M33 29H17L22 34" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+
+    case 'layers':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <polygon points="24,8 41,17 24,26 7,17" fill={fill} stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
+          <path d="M7 24L24 33L41 24" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M7 31L24 40L41 31" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+
+    case 'keycap':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="7" y="7" width="34" height="34" rx="5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+          <rect x="12" y="11" width="24" height="22" rx="3" stroke={strokeColor} strokeWidth={1.8} />
+          <path d="M21 18L17 22L21 26M27 18L31 22L27 26" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+
+    case 'folder':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path
+            d="M6 13C6 11.3431 7.34315 10 9 10H19L23 14H39C40.6569 14 42 15.3431 42 17V36C42 37.6569 40.6569 39 39 39H9C7.34315 39 6 37.6569 6 36V13Z"
+            fill={fill}
+            stroke={strokeColor}
+            strokeWidth={sw}
+            strokeLinejoin="round"
+          />
+          <path d="M20 23L16 27L20 31M28 23L32 27L28 31" stroke={strokeColor} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+
+    case 'cursor':
+      return (
+        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <polygon
+            points="12,8 37,22 25,26 20,38"
+            fill={fill}
+            stroke={strokeColor}
+            strokeWidth={sw}
+            strokeLinejoin="round"
+          />
+          <line x1="25" y1="26" x2="36" y2="37" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <line x1="36" y1="10" x2="41" y2="7" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+        </svg>
+      )
   }
 }
 
 /* ─────────────────────────────────────────────────────────────
    CURSOR-REACTIVE FLOATING SHAPE ITEM (60FPS MOTION VALUES)
 ───────────────────────────────────────────────────────────── */
-type PointerSubscriber = (clientX: number, clientY: number, active: boolean) => void
-
 const SPRING_CFG = { stiffness: 170, damping: 18, mass: 0.6 } as const
-const PROXIMITY_RADIUS = 250
+const PROXIMITY_RADIUS = 260
 
 function FloatingShape({
   spec,
@@ -261,9 +453,9 @@ function FloatingShape({
 }) {
   const anchorRef = useRef<HTMLDivElement>(null)
 
-  const targetX   = useMotionValue(0)
-  const targetY   = useMotionValue(0)
-  const targetRot = useMotionValue(spec.rotate)
+  const targetX    = useMotionValue(0)
+  const targetY    = useMotionValue(0)
+  const targetRot  = useMotionValue(spec.rotate)
   const targetProx = useMotionValue(0)
 
   const x    = useSpring(targetX, SPRING_CFG)
@@ -271,10 +463,10 @@ function FloatingShape({
   const rot  = useSpring(targetRot, SPRING_CFG)
   const prox = useSpring(targetProx, SPRING_CFG)
 
-  const baseOpacity   = useTransform(prox, [0, 1], [0.22, 0.96])
-  const accentOpacity = useTransform(prox, [0, 1], [0, 0.95])
-  const ringOpacity   = useTransform(prox, [0, 1], [0.16, 0.72])
-  const scale         = useTransform(prox, [0, 1], [1, 1.14])
+  const baseOpacity   = useTransform(prox, [0, 1], [0.26, 0.98])
+  const accentOpacity = useTransform(prox, [0, 1], [0, 0.96])
+  const ringOpacity   = useTransform(prox, [0, 1], [0.18, 0.78])
+  const scale         = useTransform(prox, [0, 1], [1, 1.15])
 
   useEffect(() => {
     if (reducedMotion) return
@@ -322,8 +514,8 @@ function FloatingShape({
     <ShapeAnchor
       ref={anchorRef}
       $top={spec.top}
-      $side={spec.side}
-      $offset={spec.offset}
+      $left={spec.left}
+      $right={spec.right}
     >
       <AmbientBob $sec={spec.floatSec} $delay={spec.floatDel}>
         <MotionShape style={{ x, y, rotate: rot, scale }}>
@@ -375,11 +567,35 @@ function FloatingShape({
 }
 
 /* ─────────────────────────────────────────────────────────────
+   IN-SECTION HEADER DOODLES CONSTELLATION
+───────────────────────────────────────────────────────────── */
+export function SectionDoodles({ variant }: { variant: SectionDoodleVariant }) {
+  const ctx = useContext(BackdropContext)
+  if (!ctx) return null
+
+  const items = SECTION_CONSTELLATIONS[variant]
+  return (
+    <SectionConstellationLayer aria-hidden="true">
+      {items.map(spec => (
+        <FloatingShape
+          key={spec.id}
+          spec={spec}
+          strokeInk={ctx.strokeInk}
+          isMono={ctx.isMono}
+          reducedMotion={ctx.reducedMotion}
+          subscribe={ctx.subscribe}
+        />
+      ))}
+    </SectionConstellationLayer>
+  )
+}
+
+/* ─────────────────────────────────────────────────────────────
    PUBLIC BACKDROP WRAPPER (POST-HERO SECTIONS ONLY)
 ───────────────────────────────────────────────────────────── */
 export default function SectionsBackdrop({ children }: { children: ReactNode }) {
   const { isMonoTheme } = useAccent()
-  const prefersReducedMotion = Boolean(useReducedMotion())
+  const reducedMotion = Boolean(useReducedMotion())
   const subscribersRef = useRef<Set<PointerSubscriber>>(new Set())
   const pointerRef = useRef({ x: -9999, y: -9999, active: false })
   const rafRef = useRef<number | null>(null)
@@ -392,7 +608,7 @@ export default function SectionsBackdrop({ children }: { children: ReactNode }) 
   }, [])
 
   useEffect(() => {
-    if (prefersReducedMotion || typeof window === 'undefined') return
+    if (reducedMotion || typeof window === 'undefined') return
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     if (!finePointer) return
 
@@ -436,26 +652,34 @@ export default function SectionsBackdrop({ children }: { children: ReactNode }) 
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('mouseleave', onLeave)
     }
-  }, [prefersReducedMotion])
+  }, [reducedMotion])
 
   const strokeInk = isMonoTheme ? '#F0F0F0' : '#000000'
+  const ctxValue = useMemo<BackdropCtxValue>(() => ({
+    subscribe,
+    strokeInk,
+    isMono: isMonoTheme,
+    reducedMotion,
+  }), [subscribe, strokeInk, isMonoTheme, reducedMotion])
 
   return (
-    <BackdropRoot>
-      <ShapesLayer aria-hidden="true">
-        {BACKDROP_SHAPES.map(spec => (
-          <FloatingShape
-            key={spec.id}
-            spec={spec}
-            strokeInk={strokeInk}
-            isMono={isMonoTheme}
-            reducedMotion={prefersReducedMotion}
-            subscribe={subscribe}
-          />
-        ))}
-      </ShapesLayer>
+    <BackdropContext.Provider value={ctxValue}>
+      <BackdropRoot>
+        <ShapesLayer aria-hidden="true">
+          {BACKDROP_SHAPES.map(spec => (
+            <FloatingShape
+              key={spec.id}
+              spec={spec}
+              strokeInk={strokeInk}
+              isMono={isMonoTheme}
+              reducedMotion={reducedMotion}
+              subscribe={subscribe}
+            />
+          ))}
+        </ShapesLayer>
 
-      <ContentLayer>{children}</ContentLayer>
-    </BackdropRoot>
+        <ContentLayer>{children}</ContentLayer>
+      </BackdropRoot>
+    </BackdropContext.Provider>
   )
 }

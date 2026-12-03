@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import styled from 'styled-components'
 import { motion, useInView } from 'framer-motion'
 import { Container, Section, SectionHeader, SectionEyebrow, SectionTitle, SectionSubtitle, Tag } from '../UI'
+import { SectionDoodles } from '../SectionsBackdrop'
 import { fadeUp, slideLeft } from '../../styles/animations'
 import { experience as staticExperience } from '../../data/experience'
 import { useAccent }     from '../../styles/ThemeContext'
@@ -156,6 +157,7 @@ export default function Journey() {
   return (
     <Section id="journey">
       <Container>
+        <SectionDoodles variant="journey" />
         <motion.div ref={headerRef}
           variants={fadeUp} initial="hidden" animate={headerView ? 'visible' : 'hidden'}>
           <SectionHeader>

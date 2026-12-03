@@ -3,6 +3,7 @@ import styled from 'styled-components'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { FiGithub, FiLinkedin, FiMail, FiPhone, FiArrowRight, FiDownload, FiCheck, FiSend, FiCopy, FiUserCheck } from 'react-icons/fi'
 import { Container, Section, SectionHeader, SectionEyebrow, SectionTitle, SectionSubtitle, popSpring } from '../UI'
+import { SectionDoodles } from '../SectionsBackdrop'
 import { fadeUp, slideLeft } from '../../styles/animations'
 import { useAdmin } from '../../admin/context/AdminContext'
 import { usePublicData } from '../../styles/PublicDataContext'
@@ -569,6 +570,7 @@ export default function Contact() {
   return (
     <Section id="contact">
       <Container>
+        <SectionDoodles variant="contact" />
         <motion.div
           ref={ref}
           variants={fadeUp}

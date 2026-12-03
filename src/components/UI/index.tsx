@@ -8,6 +8,7 @@ export const popTap    = { scale: 0.93, y: 1  } as const
 
 /* ─── Container ─── */
 export const Container = styled.div`
+  position: relative;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
@@ -33,6 +34,8 @@ export const Section = styled.section`
 
 /* ─── Section header ─── */
 export const SectionHeader = styled.div`
+  position: relative;
+  z-index: 1;
   margin-bottom: ${({ theme }) => theme.spacing['12']};
 
   @media (max-width: ${({ theme }) => theme.breakpoints.md}) {

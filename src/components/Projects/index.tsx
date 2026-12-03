@@ -8,6 +8,7 @@ import {
   SectionEyebrow, SectionTitle, SectionSubtitle, Tag,
   popSpring,
 } from '../UI'
+import { SectionDoodles } from '../SectionsBackdrop'
 import { fadeUp } from '../../styles/animations'
 import { projects as staticProjects } from '../../data/projects'
 import { useAccent }     from '../../styles/ThemeContext'
@@ -855,6 +856,7 @@ export default function Projects() {
   return (
     <Section id="projects" style={{ overflowAnchor: 'none' }}>
       <Container>
+        <SectionDoodles variant="projects" />
         <motion.div ref={ref}
           variants={fadeUp} initial="hidden" animate={inView ? 'visible' : 'hidden'}>
           <SectionHeader>

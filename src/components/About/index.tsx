@@ -12,6 +12,7 @@ import {
   type MotionValue,
 } from 'framer-motion'
 import { Container, Section, SectionHeader, SectionEyebrow, SectionTitle } from '../UI'
+import { SectionDoodles } from '../SectionsBackdrop'
 import { fadeUp, staggerContainer, staggerItem } from '../../styles/animations'
 import { usePublicData } from '../../styles/PublicDataContext'
 
@@ -311,6 +312,7 @@ export default function About() {
   return (
     <Section id="about">
       <Container>
+        <SectionDoodles variant="about" />
         <motion.div ref={ref}
           variants={fadeUp} initial="hidden" animate={inView ? 'visible' : 'hidden'}>
           <SectionHeader>

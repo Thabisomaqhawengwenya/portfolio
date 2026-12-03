@@ -7,6 +7,7 @@ import {
   SectionEyebrow, SectionTitle, SectionSubtitle, Tag,
   popSpring,
 } from '../UI'
+import { SectionDoodles } from '../SectionsBackdrop'
 import { fadeUp, staggerContainer, staggerItem } from '../../styles/animations'
 import { certificates as staticCertificates } from '../../data/certificates'
 import { useAccent } from '../../styles/ThemeContext'
@@ -266,6 +267,7 @@ export default function Certificates() {
   return (
     <Section id="certificates">
       <Container>
+        <SectionDoodles variant="certificates" />
         <motion.div
           ref={ref}
           variants={fadeUp}

@@ -416,6 +416,19 @@ const EmptyRow = styled.div`
   background: ${({ theme }) => theme.colors.surface};
 `
 
+const formatJourneyDate = (startDate?: string, endDate?: string): string => {
+  const start = (startDate || '').trim()
+  const end = (endDate || '').trim()
+  const isPresent = !end || /^present$/i.test(end)
+
+  if (start === '2025' && isPresent) return 'Nov 2025 - Nov 2026'
+  if (start === '2026' && isPresent) return 'Feb 2026 - Nov 2026'
+
+  if (start && end) return `${start} - ${end}`
+  if (start) return `${start} - Present`
+  return end
+}
+
 const blank = (): Omit<ExperienceItem, 'id'> => ({
   type: 'education',
   title: '',
@@ -453,13 +466,27 @@ export default function AdminJourney() {
     setError('')
   }
   const openEdit = (i: ExperienceItem) => {
+    const rawStart = (i.startDate || '').trim()
+    const rawEnd = (i.endDate || '').trim()
+    const isPresent = !rawEnd || /^present$/i.test(rawEnd)
+
+    let normalizedStart = rawStart
+    let normalizedEnd = rawEnd
+    if (rawStart === '2025' && isPresent) {
+      normalizedStart = 'Nov 2025'
+      normalizedEnd = 'Nov 2026'
+    } else if (rawStart === '2026' && isPresent) {
+      normalizedStart = 'Feb 2026'
+      normalizedEnd = 'Nov 2026'
+    }
+
     setForm({
       type: i.type,
       title: i.title || '',
       organization: i.organization || '',
       location: i.location || '',
-      startDate: i.startDate || '',
-      endDate: i.endDate || '',
+      startDate: normalizedStart,
+      endDate: normalizedEnd,
       description: i.description || '',
       highlights: i.highlights || [],
       technologies: i.technologies || [],
@@ -632,8 +659,7 @@ export default function AdminJourney() {
                   </div>
                   <TypeBadge $type={item.type}>{item.type}</TypeBadge>
                   <Cell style={{ fontFamily: 'Space Mono', fontSize: '0.7rem' }}>
-                    {item.startDate}
-                    {item.endDate ? `–${item.endDate}` : '–Now'}
+                    {formatJourneyDate(item.startDate, item.endDate)}
                   </Cell>
                   <Actions>
                     <IconBtn
@@ -753,7 +779,7 @@ export default function AdminJourney() {
                     <Input
                       value={form.startDate}
                       onChange={e => set('startDate', e.target.value)}
-                      placeholder="2024"
+                      placeholder="Nov 2025"
                       required
                     />
                   </Field>
@@ -773,7 +799,7 @@ export default function AdminJourney() {
                     <Input
                       value={form.endDate ?? ''}
                       onChange={e => set('endDate', e.target.value)}
-                      placeholder="2025"
+                      placeholder="Nov 2026"
                     />
                   </Field>
                 </Row2>

@@ -68,6 +68,7 @@ const ItemDate = styled.span<{ $color: string }>`
   color: ${({ $color }) => $color};
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  line-height: 1.4;
 `
 
 const TypePill = styled.span<{ $isMono?: boolean }>`
@@ -179,6 +180,19 @@ export default function Journey() {
   )
 }
 
+function formatJourneyDate(startDate?: string, endDate?: string): string {
+  const start = (startDate || '').trim()
+  const end = (endDate || '').trim()
+  const isPresent = !end || /^present$/i.test(end)
+
+  if (start === '2025' && isPresent) return 'Nov 2025 - Nov 2026'
+  if (start === '2026' && isPresent) return 'Feb 2026 - Nov 2026'
+
+  if (start && end) return `${start} - ${end}`
+  if (start) return `${start} - Present`
+  return end
+}
+
 function TimelineItem({ item, index }: { item: ExperienceItem; index: number }) {
   const ref          = useRef(null)
   const inView       = useInView(ref, { once: true, margin: '-60px' })
@@ -188,7 +202,7 @@ function TimelineItem({ item, index }: { item: ExperienceItem; index: number }) 
      Otherwise: use the per-type colour palette */
   const sideBg    = isMonoTheme ? accent.primary   : TYPE_ACCENT[item.type]
   const dateColor = isMonoTheme ? accent.textColor : TYPE_TEXT[item.type]
-  const dateLabel = `${item.startDate}${!item.endDate ? ' – Present' : ''}`
+  const dateLabel = formatJourneyDate(item.startDate, item.endDate)
 
   return (
     <Item ref={ref}

@@ -6,7 +6,8 @@ export const education: EducationItem[] = [
     institution: 'Uncommon.org',
     program:     'Software Developer',
     field:       'Software development bootcamp',
-    startDate:   '2025',
+    startDate:   'Nov 2025',
+    endDate:     'Nov 2026',
     description:
       'Software development bootcamp focused on building responsive web interfaces and functional, user-friendly web applications using HTML, CSS, JavaScript, and React.js.',
     highlights: [

@@ -7,7 +7,8 @@ export const experience: ExperienceItem[] = [
     title:        'Scratch Coding Instructor (Volunteer)',
     organization: 'Uncommon.org',
     location:     'Zimbabwe',
-    startDate:    '2026',
+    startDate:    'Feb 2026',
+    endDate:      'Nov 2026',
     description:
       'Facilitating hands-on coding workshops and guiding learners through foundational programming concepts using Scratch.',
     highlights: [
@@ -27,7 +28,8 @@ export const experience: ExperienceItem[] = [
     title:        'Software Development Training',
     organization: 'Uncommon.org',
     location:     'Zimbabwe',
-    startDate:    '2025',
+    startDate:    'Nov 2025',
+    endDate:      'Nov 2026',
     description:
       'Building responsive web interfaces and interactive front-end applications through practical software development projects.',
     highlights: [
@@ -46,7 +48,8 @@ export const experience: ExperienceItem[] = [
     title:        'Software Developer Bootcamp',
     organization: 'Uncommon.org',
     location:     'Zimbabwe',
-    startDate:    '2025',
+    startDate:    'Nov 2025',
+    endDate:      'Nov 2026',
     description:
       'Software development bootcamp focused on building responsive web interfaces, reusable components, API integrations, and modern web applications.',
     highlights: [

@@ -13,7 +13,7 @@ import { useReducedMotion } from 'framer-motion'
 import { useAccent } from '../../styles/ThemeContext'
 
 /* ─────────────────────────────────────────────────────────────
-   28 CRISP CODING & DEVELOPER ILLUSTRATION TYPES
+   28 CRISP CODING & DEVELOPER STICKER GLYPHS
 ───────────────────────────────────────────────────────────── */
 type ShapeKind =
   | 'code'
@@ -68,7 +68,6 @@ interface ShapeSpec {
   waveFreq: number
   phase:    number
   accent:   string
-  ring?:    boolean
 }
 
 interface PointerState {
@@ -77,88 +76,88 @@ interface PointerState {
   active: boolean
 }
 
-/* 28 shapes (one of every type) roaming and bouncing across the entire post-Hero canvas */
+/* 28 3D-extruded sticker tiles roaming & bouncing across the entire post-Hero canvas */
 const BACKDROP_SHAPES: ShapeSpec[] = [
-  { id: 's-01', kind: 'code',        xPct: 6,  yPct: 2,  size: 48, rotate: -10, vx:  24, vy:  7, vRot:  4.2, waveAmp: 10, waveFreq: 0.45, phase: 0.2, accent: '#62D8F9', ring: true },
-  { id: 's-02', kind: 'component',   xPct: 78, yPct: 5,  size: 46, rotate: 8,   vx: -21, vy:  6, vRot: -3.8, waveAmp:  9, waveFreq: 0.50, phase: 1.0, accent: '#FFDC26' },
-  { id: 's-03', kind: 'database',    xPct: 36, yPct: 9,  size: 46, rotate: 6,   vx:  27, vy: -7, vRot:  4.6, waveAmp: 11, waveFreq: 0.42, phase: 1.9, accent: '#A6ECD3' },
+  { id: 's-01', kind: 'code',        xPct: 6,  yPct: 2,  size: 50, rotate: -10, vx:  24, vy:  7, vRot:  4.2, waveAmp: 10, waveFreq: 0.45, phase: 0.2, accent: '#62D8F9' },
+  { id: 's-02', kind: 'component',   xPct: 78, yPct: 5,  size: 48, rotate: 8,   vx: -21, vy:  6, vRot: -3.8, waveAmp:  9, waveFreq: 0.50, phase: 1.0, accent: '#FFDC26' },
+  { id: 's-03', kind: 'database',    xPct: 36, yPct: 9,  size: 48, rotate: 6,   vx:  27, vy: -7, vRot:  4.6, waveAmp: 11, waveFreq: 0.42, phase: 1.9, accent: '#A6ECD3' },
   { id: 's-04', kind: 'devices',     xPct: 90, yPct: 12, size: 50, rotate: -9,  vx: -24, vy:  8, vRot: -4.1, waveAmp: 10, waveFreq: 0.56, phase: 0.6, accent: '#FF689B' },
-  { id: 's-05', kind: 'braces',      xPct: 18, yPct: 16, size: 44, rotate: 7,   vx:  29, vy: -8, vRot:  5.0, waveAmp: 12, waveFreq: 0.40, phase: 2.3, accent: '#62D8F9' },
-  { id: 's-06', kind: 'grid',        xPct: 64, yPct: 19, size: 46, rotate: -11, vx: -19, vy:  7, vRot: -3.4, waveAmp:  9, waveFreq: 0.48, phase: 1.4, accent: '#FFDC26', ring: true },
-  { id: 's-07', kind: 'cpu',         xPct: 48, yPct: 23, size: 48, rotate: -12, vx:  26, vy:  9, vRot:  4.8, waveAmp: 11, waveFreq: 0.60, phase: 0.8, accent: '#A6ECD3' },
+  { id: 's-05', kind: 'braces',      xPct: 18, yPct: 16, size: 46, rotate: 7,   vx:  29, vy: -8, vRot:  5.0, waveAmp: 12, waveFreq: 0.40, phase: 2.3, accent: '#62D8F9' },
+  { id: 's-06', kind: 'grid',        xPct: 64, yPct: 19, size: 48, rotate: -11, vx: -19, vy:  7, vRot: -3.4, waveAmp:  9, waveFreq: 0.48, phase: 1.4, accent: '#FFDC26' },
+  { id: 's-07', kind: 'cpu',         xPct: 48, yPct: 23, size: 50, rotate: -12, vx:  26, vy:  9, vRot:  4.8, waveAmp: 11, waveFreq: 0.60, phase: 0.8, accent: '#A6ECD3' },
   { id: 's-08', kind: 'inspect',     xPct: 86, yPct: 26, size: 48, rotate: 9,   vx: -28, vy: -6, vRot: -4.4, waveAmp: 10, waveFreq: 0.52, phase: 2.7, accent: '#62D8F9' },
   { id: 's-09', kind: 'browser',     xPct: 12, yPct: 30, size: 52, rotate: -6,  vx:  20, vy: -7, vRot:  2.9, waveAmp:  8, waveFreq: 0.38, phase: 1.7, accent: '#FFDC26' },
-  { id: 's-10', kind: 'arrowFn',     xPct: 72, yPct: 33, size: 46, rotate: 10,  vx: -23, vy:  8, vRot: -5.1, waveAmp: 12, waveFreq: 0.55, phase: 0.3, accent: '#FF689B', ring: true },
-  { id: 's-11', kind: 'git',         xPct: 31, yPct: 37, size: 46, rotate: 11,  vx:  25, vy:  8, vRot:  5.4, waveAmp: 13, waveFreq: 0.54, phase: 2.9, accent: '#A6ECD3' },
-  { id: 's-12', kind: 'array',       xPct: 91, yPct: 40, size: 46, rotate: -8,  vx: -30, vy: -9, vRot: -3.9, waveAmp:  9, waveFreq: 0.46, phase: 1.1, accent: '#62D8F9' },
-  { id: 's-13', kind: 'terminal',    xPct: 54, yPct: 44, size: 48, rotate: 9,   vx:  31, vy: -6, vRot:  3.9, waveAmp: 10, waveFreq: 0.48, phase: 0.4, accent: '#FF689B' },
-  { id: 's-14', kind: 'tree',        xPct: 16, yPct: 47, size: 48, rotate: -7,  vx: -18, vy:  9, vRot: -3.3, waveAmp: 11, waveFreq: 0.61, phase: 2.1, accent: '#FFDC26' },
-  { id: 's-15', kind: 'api',         xPct: 82, yPct: 51, size: 50, rotate: -8,  vx: -22, vy: 10, vRot: -3.1, waveAmp: 14, waveFreq: 0.64, phase: 1.5, accent: '#FFDC26', ring: true },
+  { id: 's-10', kind: 'arrowFn',     xPct: 72, yPct: 33, size: 48, rotate: 10,  vx: -23, vy:  8, vRot: -5.1, waveAmp: 12, waveFreq: 0.55, phase: 0.3, accent: '#FF689B' },
+  { id: 's-11', kind: 'git',         xPct: 31, yPct: 37, size: 48, rotate: 11,  vx:  25, vy:  8, vRot:  5.4, waveAmp: 13, waveFreq: 0.54, phase: 2.9, accent: '#A6ECD3' },
+  { id: 's-12', kind: 'array',       xPct: 91, yPct: 40, size: 48, rotate: -8,  vx: -30, vy: -9, vRot: -3.9, waveAmp:  9, waveFreq: 0.46, phase: 1.1, accent: '#62D8F9' },
+  { id: 's-13', kind: 'terminal',    xPct: 54, yPct: 44, size: 50, rotate: 9,   vx:  31, vy: -6, vRot:  3.9, waveAmp: 10, waveFreq: 0.48, phase: 0.4, accent: '#FFDC26' },
+  { id: 's-14', kind: 'tree',        xPct: 16, yPct: 47, size: 48, rotate: -7,  vx: -18, vy:  9, vRot: -3.3, waveAmp: 11, waveFreq: 0.61, phase: 2.1, accent: '#FF689B' },
+  { id: 's-15', kind: 'api',         xPct: 82, yPct: 51, size: 50, rotate: -8,  vx: -22, vy: 10, vRot: -3.1, waveAmp: 14, waveFreq: 0.64, phase: 1.5, accent: '#FFDC26' },
   { id: 's-16', kind: 'pullRequest', xPct: 40, yPct: 54, size: 48, rotate: 8,   vx:  24, vy: -7, vRot:  4.5, waveAmp: 10, waveFreq: 0.43, phase: 2.6, accent: '#A6ECD3' },
   { id: 's-17', kind: 'layers',      xPct: 10, yPct: 58, size: 48, rotate: -11, vx:  25, vy: -9, vRot:  4.6, waveAmp:  9, waveFreq: 0.42, phase: 2.5, accent: '#A6ECD3' },
   { id: 's-18', kind: 'server',      xPct: 68, yPct: 61, size: 48, rotate: 6,   vx: -27, vy:  7, vRot: -4.2, waveAmp: 11, waveFreq: 0.51, phase: 0.9, accent: '#62D8F9' },
   { id: 's-19', kind: 'keycap',      xPct: 58, yPct: 65, size: 48, rotate: 7,   vx: -29, vy:  7, vRot: -4.0, waveAmp: 11, waveFreq: 0.50, phase: 1.2, accent: '#62D8F9' },
-  { id: 's-20', kind: 'cloud',       xPct: 26, yPct: 68, size: 50, rotate: -9,  vx:  21, vy: 10, vRot:  3.6, waveAmp: 12, waveFreq: 0.59, phase: 2.8, accent: '#FFDC26', ring: true },
-  { id: 's-21', kind: 'bug',         xPct: 88, yPct: 72, size: 46, rotate: -7,  vx: -22, vy: 11, vRot: -5.6, waveAmp: 12, waveFreq: 0.70, phase: 3.1, accent: '#FF689B' },
+  { id: 's-20', kind: 'cloud',       xPct: 26, yPct: 68, size: 50, rotate: -9,  vx:  21, vy: 10, vRot:  3.6, waveAmp: 12, waveFreq: 0.59, phase: 2.8, accent: '#FFDC26' },
+  { id: 's-21', kind: 'bug',         xPct: 88, yPct: 72, size: 48, rotate: -7,  vx: -22, vy: 11, vRot: -5.6, waveAmp: 12, waveFreq: 0.70, phase: 3.1, accent: '#FF689B' },
   { id: 's-22', kind: 'package',     xPct: 44, yPct: 75, size: 48, rotate: 11,  vx:  26, vy: -8, vRot:  4.3, waveAmp:  9, waveFreq: 0.47, phase: 0.5, accent: '#A6ECD3' },
-  { id: 's-23', kind: 'folder',      xPct: 92, yPct: 79, size: 48, rotate: 10,  vx: -18, vy: -8, vRot: -2.9, waveAmp:  8, waveFreq: 0.36, phase: 1.3, accent: '#A6ECD3', ring: true },
-  { id: 's-24', kind: 'lock',        xPct: 14, yPct: 82, size: 46, rotate: -10, vx:  23, vy:  8, vRot:  3.7, waveAmp: 10, waveFreq: 0.53, phase: 2.0, accent: '#62D8F9' },
+  { id: 's-23', kind: 'folder',      xPct: 92, yPct: 79, size: 48, rotate: 10,  vx: -18, vy: -8, vRot: -2.9, waveAmp:  8, waveFreq: 0.36, phase: 1.3, accent: '#A6ECD3' },
+  { id: 's-24', kind: 'lock',        xPct: 14, yPct: 82, size: 48, rotate: -10, vx:  23, vy:  8, vRot:  3.7, waveAmp: 10, waveFreq: 0.53, phase: 2.0, accent: '#62D8F9' },
   { id: 's-25', kind: 'nodes',       xPct: 38, yPct: 86, size: 48, rotate: -9,  vx:  27, vy:  6, vRot:  3.7, waveAmp: 13, waveFreq: 0.58, phase: 2.2, accent: '#62D8F9' },
-  { id: 's-26', kind: 'rocket',      xPct: 74, yPct: 89, size: 48, rotate: 14,  vx: -31, vy: -9, vRot: -4.9, waveAmp: 11, waveFreq: 0.63, phase: 0.7, accent: '#FFDC26', ring: true },
+  { id: 's-26', kind: 'rocket',      xPct: 74, yPct: 89, size: 50, rotate: 14,  vx: -31, vy: -9, vRot: -4.9, waveAmp: 11, waveFreq: 0.63, phase: 0.7, accent: '#FFDC26' },
   { id: 's-27', kind: 'cursor',      xPct: 60, yPct: 93, size: 46, rotate: 8,   vx: -28, vy: -9, vRot: -5.2, waveAmp: 10, waveFreq: 0.66, phase: 1.6, accent: '#FF689B' },
   { id: 's-28', kind: 'coffee',      xPct: 22, yPct: 97, size: 48, rotate: -6,  vx:  20, vy:  7, vRot:  3.5, waveAmp:  9, waveFreq: 0.44, phase: 2.4, accent: '#A6ECD3' },
 ]
 
-/* Full-width roaming constellations bouncing inside each post-Hero section header */
+/* Full-width roaming sticker constellations bouncing inside each post-Hero section header */
 const SECTION_CONSTELLATIONS: Record<SectionDoodleVariant, ShapeSpec[]> = {
   about: [
-    { id: 'ab-1', kind: 'code',      xPct: 8,  yPct: 26, size: 52, rotate: -9,  vx:  24, vy:  7, vRot:  4.2, waveAmp:  8, waveFreq: 0.48, phase: 0.2, accent: '#FFDC26', ring: true },
-    { id: 'ab-2', kind: 'coffee',    xPct: 29, yPct: 58, size: 46, rotate: 11,  vx: -20, vy: -8, vRot: -3.8, waveAmp: 10, waveFreq: 0.55, phase: 1.3, accent: '#62D8F9' },
-    { id: 'ab-3', kind: 'component', xPct: 50, yPct: 20, size: 48, rotate: -6,  vx:  28, vy:  9, vRot:  3.1, waveAmp:  7, waveFreq: 0.42, phase: 2.4, accent: '#A6ECD3' },
-    { id: 'ab-4', kind: 'layers',    xPct: 72, yPct: 62, size: 44, rotate: 14,  vx: -26, vy:  6, vRot: -5.0, waveAmp:  9, waveFreq: 0.62, phase: 0.8, accent: '#FF689B' },
-    { id: 'ab-5', kind: 'cursor',    xPct: 89, yPct: 34, size: 46, rotate: -11, vx: -19, vy: -7, vRot:  4.5, waveAmp: 11, waveFreq: 0.50, phase: 1.9, accent: '#62D8F9', ring: true },
+    { id: 'ab-1', kind: 'code',      xPct: 8,  yPct: 24, size: 54, rotate: -9,  vx:  24, vy:  7, vRot:  4.2, waveAmp:  8, waveFreq: 0.48, phase: 0.2, accent: '#62D8F9' },
+    { id: 'ab-2', kind: 'coffee',    xPct: 29, yPct: 58, size: 48, rotate: 11,  vx: -20, vy: -8, vRot: -3.8, waveAmp: 10, waveFreq: 0.55, phase: 1.3, accent: '#FFDC26' },
+    { id: 'ab-3', kind: 'component', xPct: 50, yPct: 20, size: 50, rotate: -6,  vx:  28, vy:  9, vRot:  3.1, waveAmp:  7, waveFreq: 0.42, phase: 2.4, accent: '#A6ECD3' },
+    { id: 'ab-4', kind: 'layers',    xPct: 72, yPct: 62, size: 46, rotate: 14,  vx: -26, vy:  6, vRot: -5.0, waveAmp:  9, waveFreq: 0.62, phase: 0.8, accent: '#FF689B' },
+    { id: 'ab-5', kind: 'cursor',    xPct: 89, yPct: 32, size: 48, rotate: -11, vx: -19, vy: -7, vRot:  4.5, waveAmp: 11, waveFreq: 0.50, phase: 1.9, accent: '#62D8F9' },
   ],
   journey: [
-    { id: 'jn-1', kind: 'git',         xPct: 10, yPct: 30, size: 50, rotate: -8,  vx:  22, vy:  8, vRot: -3.6, waveAmp:  9, waveFreq: 0.44, phase: 0.5, accent: '#FFDC26', ring: true },
-    { id: 'jn-2', kind: 'pullRequest', xPct: 31, yPct: 64, size: 46, rotate: 9,   vx:  29, vy: -7, vRot:  4.4, waveAmp:  8, waveFreq: 0.58, phase: 1.6, accent: '#62D8F9' },
-    { id: 'jn-3', kind: 'rocket',      xPct: 52, yPct: 22, size: 48, rotate: -11, vx: -23, vy:  9, vRot: -4.1, waveAmp: 10, waveFreq: 0.51, phase: 2.7, accent: '#A6ECD3' },
-    { id: 'jn-4', kind: 'terminal',    xPct: 73, yPct: 56, size: 46, rotate: 12,  vx: -27, vy: -6, vRot:  5.2, waveAmp:  7, waveFreq: 0.65, phase: 0.9, accent: '#FFDC26', ring: true },
-    { id: 'jn-5', kind: 'folder',      xPct: 88, yPct: 28, size: 46, rotate: -7,  vx:  19, vy:  7, vRot: -3.2, waveAmp: 11, waveFreq: 0.47, phase: 2.0, accent: '#FF689B' },
+    { id: 'jn-1', kind: 'git',         xPct: 10, yPct: 28, size: 50, rotate: -8,  vx:  22, vy:  8, vRot: -3.6, waveAmp:  9, waveFreq: 0.44, phase: 0.5, accent: '#FFDC26' },
+    { id: 'jn-2', kind: 'pullRequest', xPct: 31, yPct: 64, size: 48, rotate: 9,   vx:  29, vy: -7, vRot:  4.4, waveAmp:  8, waveFreq: 0.58, phase: 1.6, accent: '#62D8F9' },
+    { id: 'jn-3', kind: 'rocket',      xPct: 52, yPct: 22, size: 50, rotate: -11, vx: -23, vy:  9, vRot: -4.1, waveAmp: 10, waveFreq: 0.51, phase: 2.7, accent: '#A6ECD3' },
+    { id: 'jn-4', kind: 'terminal',    xPct: 73, yPct: 56, size: 52, rotate: 12,  vx: -27, vy: -6, vRot:  5.2, waveAmp:  7, waveFreq: 0.65, phase: 0.9, accent: '#FFDC26' },
+    { id: 'jn-5', kind: 'folder',      xPct: 88, yPct: 28, size: 48, rotate: -7,  vx:  19, vy:  7, vRot: -3.2, waveAmp: 11, waveFreq: 0.47, phase: 2.0, accent: '#FF689B' },
   ],
   skills: [
-    { id: 'sk-1', kind: 'cpu',      xPct: 9,  yPct: 24, size: 52, rotate: -10, vx: -21, vy:  8, vRot:  4.0, waveAmp:  9, waveFreq: 0.52, phase: 0.4, accent: '#62D8F9', ring: true },
-    { id: 'sk-2', kind: 'database', xPct: 27, yPct: 60, size: 46, rotate: 8,   vx:  26, vy: -9, vRot: -3.4, waveAmp:  8, waveFreq: 0.46, phase: 1.5, accent: '#A6ECD3' },
-    { id: 'sk-3', kind: 'grid',     xPct: 49, yPct: 26, size: 48, rotate: 10,  vx: -28, vy:  7, vRot:  4.8, waveAmp: 10, waveFreq: 0.60, phase: 2.6, accent: '#FFDC26' },
-    { id: 'sk-4', kind: 'arrowFn',  xPct: 69, yPct: 64, size: 46, rotate: -12, vx:  21, vy: -6, vRot: -5.5, waveAmp:  9, waveFreq: 0.68, phase: 1.0, accent: '#FF689B' },
-    { id: 'sk-5', kind: 'array',    xPct: 88, yPct: 32, size: 46, rotate: 7,   vx: -24, vy:  8, vRot:  3.6, waveAmp:  8, waveFreq: 0.41, phase: 2.1, accent: '#62D8F9' },
+    { id: 'sk-1', kind: 'cpu',      xPct: 9,  yPct: 24, size: 52, rotate: -10, vx: -21, vy:  8, vRot:  4.0, waveAmp:  9, waveFreq: 0.52, phase: 0.4, accent: '#62D8F9' },
+    { id: 'sk-2', kind: 'database', xPct: 27, yPct: 60, size: 48, rotate: 8,   vx:  26, vy: -9, vRot: -3.4, waveAmp:  8, waveFreq: 0.46, phase: 1.5, accent: '#A6ECD3' },
+    { id: 'sk-3', kind: 'grid',     xPct: 49, yPct: 26, size: 50, rotate: 10,  vx: -28, vy:  7, vRot:  4.8, waveAmp: 10, waveFreq: 0.60, phase: 2.6, accent: '#FFDC26' },
+    { id: 'sk-4', kind: 'arrowFn',  xPct: 69, yPct: 64, size: 48, rotate: -12, vx:  21, vy: -6, vRot: -5.5, waveAmp:  9, waveFreq: 0.68, phase: 1.0, accent: '#FF689B' },
+    { id: 'sk-5', kind: 'array',    xPct: 88, yPct: 32, size: 48, rotate: 7,   vx: -24, vy:  8, vRot:  3.6, waveAmp:  8, waveFreq: 0.41, phase: 2.1, accent: '#62D8F9' },
   ],
   projects: [
-    { id: 'pr-1', kind: 'browser', xPct: 7,  yPct: 22, size: 52, rotate: -7,  vx:  25, vy:  6, vRot:  3.3, waveAmp:  8, waveFreq: 0.45, phase: 0.1, accent: '#FFDC26', ring: true },
-    { id: 'pr-2', kind: 'devices', xPct: 29, yPct: 60, size: 48, rotate: 12,  vx: -22, vy: -8, vRot: -4.9, waveAmp: 10, waveFreq: 0.57, phase: 1.4, accent: '#62D8F9' },
-    { id: 'pr-3', kind: 'package', xPct: 48, yPct: 28, size: 48, rotate: 9,   vx:  30, vy:  8, vRot:  4.1, waveAmp:  9, waveFreq: 0.49, phase: 2.3, accent: '#A6ECD3' },
-    { id: 'pr-4', kind: 'inspect', xPct: 71, yPct: 58, size: 46, rotate: -10, vx: -27, vy: -7, vRot: -3.7, waveAmp: 11, waveFreq: 0.63, phase: 0.7, accent: '#FF689B' },
-    { id: 'pr-5', kind: 'nodes',   xPct: 90, yPct: 26, size: 46, rotate: 11,  vx:  20, vy:  9, vRot:  4.6, waveAmp:  8, waveFreq: 0.53, phase: 1.8, accent: '#FFDC26' },
+    { id: 'pr-1', kind: 'browser', xPct: 7,  yPct: 22, size: 52, rotate: -7,  vx:  25, vy:  6, vRot:  3.3, waveAmp:  8, waveFreq: 0.45, phase: 0.1, accent: '#FFDC26' },
+    { id: 'pr-2', kind: 'devices', xPct: 29, yPct: 60, size: 50, rotate: 12,  vx: -22, vy: -8, vRot: -4.9, waveAmp: 10, waveFreq: 0.57, phase: 1.4, accent: '#62D8F9' },
+    { id: 'pr-3', kind: 'package', xPct: 48, yPct: 28, size: 50, rotate: 9,   vx:  30, vy:  8, vRot:  4.1, waveAmp:  9, waveFreq: 0.49, phase: 2.3, accent: '#A6ECD3' },
+    { id: 'pr-4', kind: 'inspect', xPct: 71, yPct: 58, size: 48, rotate: -10, vx: -27, vy: -7, vRot: -3.7, waveAmp: 11, waveFreq: 0.63, phase: 0.7, accent: '#FF689B' },
+    { id: 'pr-5', kind: 'nodes',   xPct: 90, yPct: 26, size: 48, rotate: 11,  vx:  20, vy:  9, vRot:  4.6, waveAmp:  8, waveFreq: 0.53, phase: 1.8, accent: '#FFDC26' },
   ],
   certificates: [
-    { id: 'ct-1', kind: 'lock',   xPct: 11, yPct: 26, size: 48, rotate: -8,  vx: -23, vy:  7, vRot:  3.9, waveAmp:  9, waveFreq: 0.50, phase: 0.3, accent: '#A6ECD3', ring: true },
-    { id: 'ct-2', kind: 'tree',   xPct: 33, yPct: 62, size: 48, rotate: 10,  vx:  27, vy: -8, vRot: -4.3, waveAmp:  8, waveFreq: 0.56, phase: 1.7, accent: '#FFDC26' },
+    { id: 'ct-1', kind: 'lock',   xPct: 11, yPct: 26, size: 48, rotate: -8,  vx: -23, vy:  7, vRot:  3.9, waveAmp:  9, waveFreq: 0.50, phase: 0.3, accent: '#A6ECD3' },
+    { id: 'ct-2', kind: 'tree',   xPct: 33, yPct: 62, size: 50, rotate: 10,  vx:  27, vy: -8, vRot: -4.3, waveAmp:  8, waveFreq: 0.56, phase: 1.7, accent: '#FFDC26' },
     { id: 'ct-3', kind: 'keycap', xPct: 55, yPct: 22, size: 48, rotate: -10, vx: -19, vy:  9, vRot:  3.5, waveAmp: 10, waveFreq: 0.43, phase: 2.8, accent: '#62D8F9' },
     { id: 'ct-4', kind: 'cloud',  xPct: 75, yPct: 58, size: 50, rotate: 12,  vx:  24, vy: -6, vRot: -5.1, waveAmp:  9, waveFreq: 0.64, phase: 0.9, accent: '#FF689B' },
-    { id: 'ct-5', kind: 'server', xPct: 90, yPct: 30, size: 46, rotate: -6,  vx: -28, vy:  7, vRot:  4.2, waveAmp:  8, waveFreq: 0.48, phase: 2.0, accent: '#A6ECD3' },
+    { id: 'ct-5', kind: 'server', xPct: 90, yPct: 30, size: 48, rotate: -6,  vx: -28, vy:  7, vRot:  4.2, waveAmp:  8, waveFreq: 0.48, phase: 2.0, accent: '#A6ECD3' },
   ],
   faq: [
-    { id: 'fq-1', kind: 'braces',  xPct: 8,  yPct: 28, size: 46, rotate: -12, vx:  23, vy:  8, vRot:  4.7, waveAmp:  9, waveFreq: 0.51, phase: 0.4, accent: '#62D8F9' },
-    { id: 'fq-2', kind: 'bug',     xPct: 26, yPct: 62, size: 44, rotate: 10,  vx: -26, vy: -7, vRot: -4.2, waveAmp: 10, waveFreq: 0.61, phase: 1.5, accent: '#FFDC26', ring: true },
-    { id: 'fq-3', kind: 'inspect', xPct: 49, yPct: 24, size: 46, rotate: -8,  vx:  20, vy:  9, vRot:  3.4, waveAmp:  8, waveFreq: 0.44, phase: 2.5, accent: '#FF689B' },
-    { id: 'fq-4', kind: 'arrowFn', xPct: 71, yPct: 58, size: 46, rotate: 9,   vx: -22, vy: -8, vRot: -3.9, waveAmp: 11, waveFreq: 0.54, phase: 0.8, accent: '#A6ECD3', ring: true },
-    { id: 'fq-5', kind: 'coffee',  xPct: 89, yPct: 26, size: 46, rotate: -10, vx:  28, vy:  6, vRot:  5.0, waveAmp:  9, waveFreq: 0.66, phase: 1.9, accent: '#FFDC26' },
+    { id: 'fq-1', kind: 'braces',  xPct: 8,  yPct: 28, size: 48, rotate: -12, vx:  23, vy:  8, vRot:  4.7, waveAmp:  9, waveFreq: 0.51, phase: 0.4, accent: '#62D8F9' },
+    { id: 'fq-2', kind: 'bug',     xPct: 26, yPct: 62, size: 46, rotate: 10,  vx: -26, vy: -7, vRot: -4.2, waveAmp: 10, waveFreq: 0.61, phase: 1.5, accent: '#FFDC26' },
+    { id: 'fq-3', kind: 'inspect', xPct: 49, yPct: 24, size: 48, rotate: -8,  vx:  20, vy:  9, vRot:  3.4, waveAmp:  8, waveFreq: 0.44, phase: 2.5, accent: '#FF689B' },
+    { id: 'fq-4', kind: 'arrowFn', xPct: 71, yPct: 58, size: 48, rotate: 9,   vx: -22, vy: -8, vRot: -3.9, waveAmp: 11, waveFreq: 0.54, phase: 0.8, accent: '#A6ECD3' },
+    { id: 'fq-5', kind: 'coffee',  xPct: 89, yPct: 26, size: 48, rotate: -10, vx:  28, vy:  6, vRot:  5.0, waveAmp:  9, waveFreq: 0.66, phase: 1.9, accent: '#FFDC26' },
   ],
   contact: [
-    { id: 'cn-1', kind: 'api',     xPct: 9,  yPct: 26, size: 50, rotate: -9,  vx:  26, vy:  7, vRot:  4.1, waveAmp:  9, waveFreq: 0.49, phase: 0.2, accent: '#62D8F9', ring: true },
-    { id: 'cn-2', kind: 'cloud',   xPct: 28, yPct: 60, size: 48, rotate: 8,   vx: -21, vy: -8, vRot: -3.6, waveAmp: 10, waveFreq: 0.55, phase: 1.4, accent: '#FFDC26' },
-    { id: 'cn-3', kind: 'rocket',  xPct: 48, yPct: 22, size: 48, rotate: -11, vx:  29, vy:  8, vRot:  4.8, waveAmp:  8, waveFreq: 0.46, phase: 2.3, accent: '#A6ECD3' },
+    { id: 'cn-1', kind: 'api',     xPct: 9,  yPct: 26, size: 50, rotate: -9,  vx:  26, vy:  7, vRot:  4.1, waveAmp:  9, waveFreq: 0.49, phase: 0.2, accent: '#62D8F9' },
+    { id: 'cn-2', kind: 'cloud',   xPct: 28, yPct: 60, size: 50, rotate: 8,   vx: -21, vy: -8, vRot: -3.6, waveAmp: 10, waveFreq: 0.55, phase: 1.4, accent: '#FFDC26' },
+    { id: 'cn-3', kind: 'rocket',  xPct: 48, yPct: 22, size: 50, rotate: -11, vx:  29, vy:  8, vRot:  4.8, waveAmp:  8, waveFreq: 0.46, phase: 2.3, accent: '#A6ECD3' },
     { id: 'cn-4', kind: 'devices', xPct: 70, yPct: 58, size: 48, rotate: 12,  vx: -25, vy: -7, vRot: -4.4, waveAmp:  9, waveFreq: 0.61, phase: 0.9, accent: '#FF689B' },
-    { id: 'cn-5', kind: 'server',  xPct: 88, yPct: 30, size: 48, rotate: -7,  vx: -19, vy:  9, vRot:  3.8, waveAmp: 10, waveFreq: 0.52, phase: 2.1, accent: '#FFDC26', ring: true },
+    { id: 'cn-5', kind: 'terminal', xPct: 88, yPct: 30, size: 52, rotate: -7, vx: -19, vy:  9, vRot:  3.8, waveAmp: 10, waveFreq: 0.52, phase: 2.1, accent: '#FFDC26' },
   ],
 }
 
@@ -167,7 +166,6 @@ const SECTION_CONSTELLATIONS: Record<SectionDoodleVariant, ShapeSpec[]> = {
 ───────────────────────────────────────────────────────────── */
 interface BackdropCtxValue {
   pointerRef:    MutableRefObject<PointerState>
-  strokeInk:     string
   isMono:        boolean
   reducedMotion: boolean
 }
@@ -175,7 +173,7 @@ interface BackdropCtxValue {
 const BackdropContext = createContext<BackdropCtxValue | null>(null)
 
 /* ─────────────────────────────────────────────────────────────
-   STYLED LAYERS
+   STYLED LAYERS & 3D-EXTRUDED STICKER TILE
 ───────────────────────────────────────────────────────────── */
 const BackdropRoot = styled.div`
   position: relative;
@@ -225,27 +223,21 @@ const RoamingMover = styled.div`
   transform-origin: center center;
 `
 
-const ShapeInner = styled.div`
+const StickerTile = styled.div<{
+  $bg:          string
+  $border:      string
+  $shadow:      string
+  $size:        number
+  $restOpacity: number
+}>`
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`
-
-const AccentLayer = styled.div`
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(3px, 3px);
-  will-change: opacity;
-`
-
-const BaseLayer = styled.div<{ $restOpacity: number }>`
-  position: relative;
+  width: ${({ $size }) => $size}px;
+  height: ${({ $size }) => $size}px;
+  border-radius: ${({ $size }) => Math.round($size * 0.21)}px;
+  background: ${({ $bg }) => $bg};
+  border: 2.5px solid ${({ $border }) => $border};
+  box-shadow: ${({ $shadow }) =>
+    `1px 1px 0 ${$shadow}, 2px 2px 0 ${$shadow}, 3px 3px 0 ${$shadow}, 4px 4px 0 ${$shadow}`};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -254,390 +246,374 @@ const BaseLayer = styled.div<{ $restOpacity: number }>`
   will-change: opacity;
 `
 
-const OrbitRing = styled.svg`
-  position: absolute;
-  inset: -18%;
-  width: 136%;
-  height: 136%;
-  pointer-events: none;
-  opacity: 0.14;
-  will-change: opacity;
-`
-
 /* ─────────────────────────────────────────────────────────────
-   CRISP 2PX VECTOR CODING ILLUSTRATIONS (28 TYPES)
+   28 BOLD FRAMELESS GLYPHS CENTERED INSIDE EACH TILE
 ───────────────────────────────────────────────────────────── */
 function ShapeGraphic({
   kind,
   size,
   strokeColor,
-  fillColor,
 }: {
   kind:        ShapeKind
   size:        number
   strokeColor: string
-  fillColor?:  string
 }) {
-  const sw = 2.2
-  const fill = fillColor ?? 'none'
-  const dotFill = fillColor && fillColor !== 'none' ? fillColor : '#FFFFFF'
+  const glyphSize = Math.round(size * 0.62)
+  const sw = 3.2
 
   switch (kind) {
     case 'code':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="4" y="10" width="40" height="28" rx="4" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <path d="M17 19L11 24L17 29" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M31 19L37 24L31 29" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M26 17L22 31" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M15 16L6 24L15 32" stroke={strokeColor} strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M33 16L42 24L33 32" stroke={strokeColor} strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M27 12L21 36" stroke={strokeColor} strokeWidth={3.8} strokeLinecap="round" />
         </svg>
       )
 
     case 'terminal':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="6" y="8" width="36" height="32" rx="6" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <path d="M14 19L21 24L14 29" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
-          <line x1="24" y1="29" x2="34" y2="29" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M10 15L21 24L10 33" stroke={strokeColor} strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="25" y1="33" x2="39" y2="33" stroke={strokeColor} strokeWidth={3.8} strokeLinecap="round" />
         </svg>
       )
 
     case 'braces':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <path
-            d="M18 9C14 9 13 11 13 14.5V19.5C13 22 11 23.5 9 24C11 24.5 13 26 13 28.5V33.5C13 37 14 39 18 39"
+            d="M17 8C13 8 11.5 10.5 11.5 14V19.5C11.5 22 9.5 23.5 7 24C9.5 24.5 11.5 26 11.5 28.5V34C11.5 37.5 13 40 17 40"
             stroke={strokeColor}
-            strokeWidth={sw}
+            strokeWidth={3.4}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
-            d="M30 9C34 9 35 11 35 14.5V19.5C35 22 37 23.5 39 24C37 24.5 35 26 35 28.5V33.5C35 37 34 39 30 39"
+            d="M31 8C35 8 36.5 10.5 36.5 14V19.5C36.5 22 38.5 23.5 41 24C38.5 24.5 36.5 26 36.5 28.5V34C36.5 37.5 35 40 31 40"
             stroke={strokeColor}
-            strokeWidth={sw}
+            strokeWidth={3.4}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="24" cy="24" r="2.4" fill={fill !== 'none' ? fill : 'none'} stroke={strokeColor} strokeWidth={1.9} />
+          <circle cx="24" cy="24" r="3" fill={strokeColor} />
         </svg>
       )
 
     case 'browser':
       return (
-        <svg width={size} height={size} viewBox="0 0 56 44" fill="none" aria-hidden="true">
-          <rect x="3" y="4" width="50" height="36" rx="3" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <line x1="3" y1="13" x2="53" y2="13" stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="9.5" cy="8.5" r="1.5" fill={strokeColor} />
-          <circle cx="14.5" cy="8.5" r="1.5" fill={strokeColor} />
-          <circle cx="19.5" cy="8.5" r="1.5" fill={strokeColor} />
-          <rect x="9" y="19" width="16" height="14" stroke={strokeColor} strokeWidth={1.8} />
-          <line x1="30" y1="21" x2="46" y2="21" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
-          <line x1="30" y1="27" x2="42" y2="27" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <line x1="6" y1="15" x2="42" y2="15" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <circle cx="10" cy="9.5" r="2.2" fill={strokeColor} />
+          <circle cx="17" cy="9.5" r="2.2" fill={strokeColor} />
+          <circle cx="24" cy="9.5" r="2.2" fill={strokeColor} />
+          <rect x="7" y="21" width="14" height="16" rx="2" stroke={strokeColor} strokeWidth={sw} />
+          <line x1="27" y1="24" x2="41" y2="24" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <line x1="27" y1="32" x2="37" y2="32" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
         </svg>
       )
 
     case 'nodes':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <line x1="24" y1="10" x2="38" y2="24" stroke={strokeColor} strokeWidth={sw} />
-          <line x1="38" y1="24" x2="24" y2="38" stroke={strokeColor} strokeWidth={sw} />
-          <line x1="24" y1="38" x2="10" y2="24" stroke={strokeColor} strokeWidth={sw} />
-          <line x1="10" y1="24" x2="24" y2="10" stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="24" cy="10" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="38" cy="24" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="24" cy="38" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="10" cy="24" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <line x1="24" y1="9" x2="39" y2="24" stroke={strokeColor} strokeWidth={3.0} strokeLinecap="round" />
+          <line x1="39" y1="24" x2="24" y2="39" stroke={strokeColor} strokeWidth={3.0} strokeLinecap="round" />
+          <line x1="24" y1="39" x2="9" y2="24" stroke={strokeColor} strokeWidth={3.0} strokeLinecap="round" />
+          <line x1="9" y1="24" x2="24" y2="9" stroke={strokeColor} strokeWidth={3.0} strokeLinecap="round" />
+          <circle cx="24" cy="9" r="4.2" fill={strokeColor} />
+          <circle cx="39" cy="24" r="4.2" fill={strokeColor} />
+          <circle cx="24" cy="39" r="4.2" fill={strokeColor} />
+          <circle cx="9" cy="24" r="4.2" fill={strokeColor} />
         </svg>
       )
 
     case 'git':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <line x1="16" y1="14" x2="16" y2="34" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <path d="M16 32C16 25 32 26 32 18" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <circle cx="16" cy="11" r="4" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="16" cy="37" r="4" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="32" cy="14" r="4" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <line x1="15" y1="13" x2="15" y2="35" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <path d="M15 32C15 24 33 25 33 17" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <circle cx="15" cy="10" r="4.5" fill={strokeColor} />
+          <circle cx="15" cy="38" r="4.5" fill={strokeColor} />
+          <circle cx="33" cy="13" r="4.5" fill={strokeColor} />
         </svg>
       )
 
     case 'database':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <path
-            d="M10 13V35C10 38.3137 16.268 41 24 41C31.732 41 38 38.3137 38 35V13"
-            fill={fill}
+            d="M9 13V35C9 38.866 15.7157 42 24 42C32.2843 42 39 38.866 39 35V13"
             stroke={strokeColor}
-            strokeWidth={sw}
+            strokeWidth={3.0}
+            strokeLinecap="round"
           />
-          <ellipse cx="24" cy="13" rx="14" ry="5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <path d="M10 24C10 26.7614 16.268 29 24 29C31.732 29 38 26.7614 38 24" stroke={strokeColor} strokeWidth={sw} />
+          <ellipse cx="24" cy="13" rx="15" ry="5.5" stroke={strokeColor} strokeWidth={3.0} />
+          <path d="M9 24C9 27.3137 15.7157 30 24 30C32.2843 30 39 27.3137 39 24" stroke={strokeColor} strokeWidth={3.0} />
         </svg>
       )
 
     case 'cpu':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="13" y="13" width="22" height="22" rx="3" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <rect x="19" y="19" width="10" height="10" rx="1.5" stroke={strokeColor} strokeWidth={1.8} />
-          <path d="M19 6V13M29 6V13M19 35V42M29 35V42M6 19H13M6 29H13M35 19H42M35 29H42" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="14" y="14" width="20" height="20" rx="2.5" stroke={strokeColor} strokeWidth={3.0} />
+          <rect x="20" y="20" width="8" height="8" rx="1" fill={strokeColor} />
+          <path
+            d="M19 6V14M29 6V14M19 34V42M29 34V42M6 19H14M6 29H14M34 19H42M34 29H42"
+            stroke={strokeColor}
+            strokeWidth={3.0}
+            strokeLinecap="round"
+          />
         </svg>
       )
 
     case 'bug':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="15" y="15" width="18" height="22" rx="9" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <line x1="15" y1="22" x2="33" y2="22" stroke={strokeColor} strokeWidth={sw} />
-          <line x1="24" y1="22" x2="24" y2="37" stroke={strokeColor} strokeWidth={1.8} />
-          <path d="M18 11L21 15M30 11L27 15" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <path d="M8 20H15M7 27H15M9 34L16 32M40 20H33M41 27H33M39 34L32 32" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="15" y="15" width="18" height="23" rx="9" stroke={strokeColor} strokeWidth={2.8} />
+          <line x1="15" y1="22" x2="33" y2="22" stroke={strokeColor} strokeWidth={2.8} />
+          <line x1="24" y1="22" x2="24" y2="38" stroke={strokeColor} strokeWidth={2.8} />
+          <path d="M18 10L21 15M30 10L27 15" stroke={strokeColor} strokeWidth={2.8} strokeLinecap="round" />
+          <path
+            d="M7 20H15M6 27H15M8 34L16 32M41 20H33M42 27H33M40 34L32 32"
+            stroke={strokeColor}
+            strokeWidth={2.8}
+            strokeLinecap="round"
+          />
         </svg>
       )
 
     case 'api':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="6" y="10" width="36" height="28" rx="4" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <path d="M15 19H31L26 14" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M33 29H17L22 34" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M10 17H36L28 9" stroke={strokeColor} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M38 31H12L20 39" stroke={strokeColor} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )
 
     case 'layers':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <polygon points="24,8 41,17 24,26 7,17" fill={fill} stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
-          <path d="M7 24L24 33L41 24" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M7 31L24 40L41 31" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <polygon points="24,7 42,16.5 24,26 6,16.5" stroke={strokeColor} strokeWidth={3.0} strokeLinejoin="round" />
+          <path d="M6 24L24 33.5L42 24" stroke={strokeColor} strokeWidth={3.0} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M6 31.5L24 41L42 31.5" stroke={strokeColor} strokeWidth={3.0} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )
 
     case 'keycap':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="7" y="7" width="34" height="34" rx="5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <rect x="12" y="11" width="24" height="22" rx="3" stroke={strokeColor} strokeWidth={1.8} />
-          <path d="M21 18L17 22L21 26M27 18L31 22L27 26" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path
+            d="M18 18V12.5C18 9.46243 15.5376 7 12.5 7C9.46243 7 7 9.46243 7 12.5C7 15.5376 9.46243 18 12.5 18H35.5C38.5376 18 41 15.5376 41 12.5C41 9.46243 38.5376 7 35.5 7C32.4624 7 30 9.46243 30 12.5V35.5C30 38.5376 32.4624 41 35.5 41C38.5376 41 41 38.5376 41 35.5C41 32.4624 38.5376 30 35.5 30H12.5C9.46243 30 7 32.4624 7 35.5C7 38.5376 9.46243 41 12.5 41C15.5376 41 18 38.5376 18 35.5V18Z"
+            stroke={strokeColor}
+            strokeWidth={3.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       )
 
     case 'folder':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <path
-            d="M6 13C6 11.3431 7.34315 10 9 10H19L23 14H39C40.6569 14 42 15.3431 42 17V36C42 37.6569 40.6569 39 39 39H9C7.34315 39 6 37.6569 6 36V13Z"
-            fill={fill}
+            d="M6 13C6 11.3431 7.34315 10 9 10H19L23 14.5H39C40.6569 14.5 42 15.8431 42 17.5V35.5C42 37.1569 40.6569 38.5 39 38.5H9C7.34315 38.5 6 37.1569 6 35.5V13Z"
             stroke={strokeColor}
-            strokeWidth={sw}
+            strokeWidth={3.0}
             strokeLinejoin="round"
           />
-          <path d="M20 23L16 27L20 31M28 23L32 27L28 31" stroke={strokeColor} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M19 23L14.5 27L19 31M29 23L33.5 27L29 31" stroke={strokeColor} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )
 
     case 'cursor':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <polygon
-            points="12,8 37,22 25,26 20,38"
-            fill={fill}
+            points="11,8 38,22 25,26 19,39"
+            fill={strokeColor}
             stroke={strokeColor}
-            strokeWidth={sw}
+            strokeWidth={2.6}
             strokeLinejoin="round"
           />
-          <line x1="25" y1="26" x2="36" y2="37" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <line x1="36" y1="10" x2="41" y2="7" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+          <line x1="25" y1="26" x2="36" y2="37" stroke={strokeColor} strokeWidth={3.4} strokeLinecap="round" />
         </svg>
       )
 
     case 'component':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <polygon points="24,6 31,13 24,20 17,13" fill={fill} stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
-          <polygon points="35,17 42,24 35,31 28,24" fill={fill} stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
-          <polygon points="24,28 31,35 24,42 17,35" fill={fill} stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
-          <polygon points="13,17 20,24 13,31 6,24" fill={fill} stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <polygon points="24,6 31,13 24,20 17,13" stroke={strokeColor} strokeWidth={3.0} strokeLinejoin="round" />
+          <polygon points="35,17 42,24 35,31 28,24" stroke={strokeColor} strokeWidth={3.0} strokeLinejoin="round" />
+          <polygon points="24,28 31,35 24,42 17,35" stroke={strokeColor} strokeWidth={3.0} strokeLinejoin="round" />
+          <polygon points="13,17 20,24 13,31 6,24" stroke={strokeColor} strokeWidth={3.0} strokeLinejoin="round" />
         </svg>
       )
 
     case 'devices':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="4" y="10" width="24" height="20" rx="2.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <path d="M12 30V36M20 30V36M9 36H23" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <rect x="31" y="14" width="13" height="24" rx="2.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <line x1="35.5" y1="34" x2="39.5" y2="34" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="4" y="10" width="23" height="19" rx="2.5" stroke={strokeColor} strokeWidth={2.8} />
+          <path d="M12 29V36M19 29V36M9 36H22" stroke={strokeColor} strokeWidth={2.8} strokeLinecap="round" />
+          <rect x="31" y="14" width="13" height="24" rx="2.5" stroke={strokeColor} strokeWidth={2.8} />
+          <line x1="35.5" y1="33.5" x2="39.5" y2="33.5" stroke={strokeColor} strokeWidth={2.6} strokeLinecap="round" />
         </svg>
       )
 
     case 'grid':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="6" y="6" width="36" height="36" rx="3" stroke={strokeColor} strokeWidth={sw} />
-          <rect x="10.5" y="10.5" width="15" height="11" rx="1.5" fill={fill} stroke={strokeColor} strokeWidth={1.9} />
-          <rect x="29.5" y="10.5" width="8" height="27" rx="1.5" stroke={strokeColor} strokeWidth={1.9} />
-          <rect x="10.5" y="25.5" width="15" height="12" rx="1.5" stroke={strokeColor} strokeWidth={1.9} />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="7" y="7" width="15" height="14" rx="2" fill={strokeColor} stroke={strokeColor} strokeWidth={3.0} />
+          <rect x="26" y="7" width="15" height="21" rx="2" stroke={strokeColor} strokeWidth={3.0} />
+          <rect x="7" y="25" width="15" height="16" rx="2" stroke={strokeColor} strokeWidth={3.0} />
+          <rect x="26" y="32" width="15" height="9" rx="2" stroke={strokeColor} strokeWidth={3.0} />
         </svg>
       )
 
     case 'inspect':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <circle cx="21" cy="21" r="13" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <line x1="30.5" y1="30.5" x2="41" y2="41" stroke={strokeColor} strokeWidth={2.5} strokeLinecap="round" />
-          <path d="M17.5 17L14 21L17.5 25M24.5 17L28 21L24.5 25" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-          <line x1="22.5" y1="16" x2="19.5" y2="26" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="12.5" stroke={strokeColor} strokeWidth={sw} />
+          <line x1="29.5" y1="29.5" x2="41" y2="41" stroke={strokeColor} strokeWidth={3.6} strokeLinecap="round" />
+          <line x1="22.5" y1="14" x2="17.5" y2="26" stroke={strokeColor} strokeWidth={3.0} strokeLinecap="round" />
         </svg>
       )
 
     case 'arrowFn':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="5" y="10" width="38" height="28" rx="4" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <line x1="12" y1="21" x2="27" y2="21" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <line x1="12" y1="27" x2="27" y2="27" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <path d="M25 16L35 24L25 32" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <line x1="7" y1="19" x2="29" y2="19" stroke={strokeColor} strokeWidth={3.8} strokeLinecap="round" />
+          <line x1="7" y1="29" x2="29" y2="29" stroke={strokeColor} strokeWidth={3.8} strokeLinecap="round" />
+          <path d="M26 13L39 24L26 35" stroke={strokeColor} strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )
 
     case 'array':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <path d="M16 9H10V39H16" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M32 9H38V39H32" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
-          <rect x="16.5" y="18" width="5.5" height="12" rx="1.5" fill={fill} stroke={strokeColor} strokeWidth={1.9} />
-          <rect x="26" y="18" width="5.5" height="12" rx="1.5" fill={fill} stroke={strokeColor} strokeWidth={1.9} />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M16 9H9V39H16" stroke={strokeColor} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M32 9H39V39H32" stroke={strokeColor} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="19.5" cy="24" r="3" fill={strokeColor} />
+          <circle cx="28.5" cy="24" r="3" fill={strokeColor} />
         </svg>
       )
 
     case 'tree':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <path d="M24 14L14 22M24 14L34 22" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <path d="M14 28L9 36M14 28L20 36M34 28L28 36M34 28L39 36" stroke={strokeColor} strokeWidth={1.9} strokeLinecap="round" />
-          <circle cx="24" cy="10" r="4" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="14" cy="25" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="34" cy="25" r="3.5" fill={dotFill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="9" cy="39" r="3" fill={dotFill} stroke={strokeColor} strokeWidth={1.9} />
-          <circle cx="20" cy="39" r="3" fill={dotFill} stroke={strokeColor} strokeWidth={1.9} />
-          <circle cx="28" cy="39" r="3" fill={dotFill} stroke={strokeColor} strokeWidth={1.9} />
-          <circle cx="39" cy="39" r="3" fill={dotFill} stroke={strokeColor} strokeWidth={1.9} />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M24 13L13 22M24 13L35 22" stroke={strokeColor} strokeWidth={2.8} strokeLinecap="round" />
+          <path d="M13 28L8 36M13 28L19 36M35 28L29 36M35 28L40 36" stroke={strokeColor} strokeWidth={2.6} strokeLinecap="round" />
+          <circle cx="24" cy="10" r="4" fill={strokeColor} />
+          <circle cx="13" cy="25" r="3.6" fill={strokeColor} />
+          <circle cx="35" cy="25" r="3.6" fill={strokeColor} />
+          <circle cx="8" cy="39" r="3.2" fill={strokeColor} />
+          <circle cx="19" cy="39" r="3.2" fill={strokeColor} />
+          <circle cx="29" cy="39" r="3.2" fill={strokeColor} />
+          <circle cx="40" cy="39" r="3.2" fill={strokeColor} />
         </svg>
       )
 
     case 'pullRequest':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <line x1="13" y1="14.5" x2="13" y2="33.5" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <path d="M35 33.5V21C35 16.5 31.5 13 27 13H22" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <path d="M25 9L21 13L25 17" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
-          <line x1="21" y1="24" x2="28" y2="24" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
-          <line x1="24.5" y1="20.5" x2="24.5" y2="27.5" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
-          <line x1="21" y1="32" x2="28" y2="32" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
-          <circle cx="13" cy="11" r="3.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="13" cy="37" r="3.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="35" cy="37" r="3.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <line x1="13" y1="14" x2="13" y2="34" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <path d="M35 34V21C35 16 31.5 13 27 13H22" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <path d="M25 8.5L20.5 13L25 17.5" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="13" cy="10.5" r="4.2" fill={strokeColor} />
+          <circle cx="13" cy="37.5" r="4.2" fill={strokeColor} />
+          <circle cx="35" cy="37.5" r="4.2" fill={strokeColor} />
         </svg>
       )
 
     case 'server':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <rect x="6" y="8" width="36" height="14" rx="2.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="12.5" cy="15" r="1.7" fill={strokeColor} />
-          <circle cx="18" cy="15" r="1.7" fill={strokeColor} />
-          <line x1="25" y1="15" x2="36" y2="15" stroke={strokeColor} strokeWidth={1.9} strokeLinecap="round" />
-          <rect x="6" y="26" width="36" height="14" rx="2.5" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="12.5" cy="33" r="1.7" fill={strokeColor} />
-          <circle cx="18" cy="33" r="1.7" fill={strokeColor} />
-          <line x1="25" y1="33" x2="36" y2="33" stroke={strokeColor} strokeWidth={1.9} strokeLinecap="round" />
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="6" y="8" width="36" height="14" rx="2.5" stroke={strokeColor} strokeWidth={3.0} />
+          <circle cx="12.5" cy="15" r="2.2" fill={strokeColor} />
+          <circle cx="19" cy="15" r="2.2" fill={strokeColor} />
+          <line x1="25" y1="15" x2="36" y2="15" stroke={strokeColor} strokeWidth={2.8} strokeLinecap="round" />
+          <rect x="6" y="26" width="36" height="14" rx="2.5" stroke={strokeColor} strokeWidth={3.0} />
+          <circle cx="12.5" cy="33" r="2.2" fill={strokeColor} />
+          <circle cx="19" cy="33" r="2.2" fill={strokeColor} />
+          <line x1="25" y1="33" x2="36" y2="33" stroke={strokeColor} strokeWidth={2.8} strokeLinecap="round" />
         </svg>
       )
 
     case 'cloud':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <path
             d="M14 33H35C39.4183 33 43 29.4183 43 25C43 20.9234 39.9502 17.5608 36.006 17.0637C34.6778 12.4048 30.391 9 25.3 9C19.2249 9 14.3 13.9249 14.3 20C14.3 20.1753 14.3041 20.3497 14.3122 20.523C10.7525 21.2248 8 24.3652 8 28.1C8 30.8062 10.6863 33 14 33Z"
-            fill={fill}
             stroke={strokeColor}
-            strokeWidth={sw}
+            strokeWidth={3.0}
             strokeLinejoin="round"
           />
-          <line x1="25" y1="39" x2="25" y2="21" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
-          <path d="M20 26L25 21L30 26" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="25" y1="39" x2="25" y2="21" stroke={strokeColor} strokeWidth={3.0} strokeLinecap="round" />
+          <path d="M20 26L25 21L30 26" stroke={strokeColor} strokeWidth={3.0} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )
 
     case 'package':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <polygon
             points="24,6 40,15 40,33 24,42 8,33 8,15"
-            fill={fill}
             stroke={strokeColor}
-            strokeWidth={sw}
+            strokeWidth={3.0}
             strokeLinejoin="round"
           />
-          <path d="M8 15L24 24L40 15" stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
-          <line x1="24" y1="24" x2="24" y2="42" stroke={strokeColor} strokeWidth={sw} />
-          <line x1="16" y1="10.5" x2="32" y2="19.5" stroke={strokeColor} strokeWidth={1.8} />
+          <path d="M8 15L24 24L40 15" stroke={strokeColor} strokeWidth={3.0} strokeLinejoin="round" />
+          <line x1="24" y1="24" x2="24" y2="42" stroke={strokeColor} strokeWidth={3.0} />
         </svg>
       )
 
     case 'lock':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <path
-            d="M16 21V15C16 10.5817 19.5817 7 24 7C28.4183 7 32 10.5817 32 15V21"
+            d="M15 21V14.5C15 9.80558 19.0294 6 24 6C28.9706 6 33 9.80558 33 14.5V21"
             stroke={strokeColor}
             strokeWidth={sw}
             strokeLinecap="round"
           />
-          <rect x="10" y="21" width="28" height="20" rx="3" fill={fill} stroke={strokeColor} strokeWidth={sw} />
-          <circle cx="24" cy="29" r="2.3" fill={strokeColor} />
-          <line x1="24" y1="31" x2="24" y2="35.5" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
+          <rect x="9" y="21" width="30" height="20" rx="3" stroke={strokeColor} strokeWidth={sw} />
+          <circle cx="24" cy="29.5" r="2.8" fill={strokeColor} />
+          <line x1="24" y1="31.5" x2="24" y2="36.5" stroke={strokeColor} strokeWidth={sw} strokeLinecap="round" />
         </svg>
       )
 
     case 'rocket':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <path
             d="M24 6C29.5 11.5 32 18.5 32 27H16C16 18.5 18.5 11.5 24 6Z"
-            fill={fill}
             stroke={strokeColor}
-            strokeWidth={sw}
+            strokeWidth={3.0}
             strokeLinejoin="round"
           />
-          <path d="M16 22L10 28V32L16 29" stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
-          <path d="M32 22L38 28V32L32 29" stroke={strokeColor} strokeWidth={sw} strokeLinejoin="round" />
-          <circle cx="24" cy="18" r="2.6" stroke={strokeColor} strokeWidth={1.8} />
-          <path d="M20 32V38M24 32V42M28 32V38" stroke={strokeColor} strokeWidth={1.9} strokeLinecap="round" />
+          <path d="M16 22L10 28V32L16 29" stroke={strokeColor} strokeWidth={3.0} strokeLinejoin="round" />
+          <path d="M32 22L38 28V32L32 29" stroke={strokeColor} strokeWidth={3.0} strokeLinejoin="round" />
+          <circle cx="24" cy="18" r="2.8" fill={strokeColor} />
+          <path d="M20 32V38M24 32V42M28 32V38" stroke={strokeColor} strokeWidth={2.8} strokeLinecap="round" />
         </svg>
       )
 
     case 'coffee':
       return (
-        <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg width={glyphSize} height={glyphSize} viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <path
-            d="M10 17H32V33C32 36.866 28.866 40 25 40H17C13.134 40 10 36.866 10 33V17Z"
-            fill={fill}
+            d="M9 17H32V33C32 36.866 28.866 40 25 40H16C12.134 40 9 36.866 9 33V17Z"
             stroke={strokeColor}
-            strokeWidth={sw}
+            strokeWidth={3.0}
             strokeLinejoin="round"
           />
           <path
-            d="M32 20H36C38.2091 20 40 21.7909 40 24V27C40 29.2091 38.2091 31 36 31H32"
+            d="M32 20H36.5C38.7091 20 40.5 21.7909 40.5 24V27C40.5 29.2091 38.7091 31 36.5 31H32"
             stroke={strokeColor}
-            strokeWidth={sw}
+            strokeWidth={3.0}
             strokeLinecap="round"
           />
-          <path d="M16 9C16 11 18 11 18 13M24 8C24 10 26 10 26 12" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
-          <path d="M17 26L14.5 28.5L17 31M25 26L27.5 28.5L25 31" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-          <line x1="22" y1="25" x2="20" y2="32" stroke={strokeColor} strokeWidth={1.8} strokeLinecap="round" />
+          <path d="M15 9C15 11 17 11 17 13M24 8C24 10 26 10 26 12" stroke={strokeColor} strokeWidth={2.6} strokeLinecap="round" />
+          <path d="M16.5 26L14 28.5L16.5 31M24.5 26L27 28.5L24.5 31" stroke={strokeColor} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )
   }
@@ -680,14 +656,14 @@ function createParticles(
   const edgeMargin = mode === 'section' ? 8 : 12
   return specs.map(spec => {
     const minX = edgeMargin
-    const maxX = Math.max(edgeMargin + 10, width - spec.size - edgeMargin)
+    const maxX = Math.max(edgeMargin + 10, width - spec.size - edgeMargin - 4)
     const startX = minX + (spec.xPct / 100) * (maxX - minX)
 
     const minY = 6
-    const maxY = Math.max(12, height - spec.size - 6)
+    const maxY = Math.max(12, height - spec.size - 10)
     const startY = mode === 'section'
       ? minY + (spec.yPct / 100) * (maxY - minY)
-      : (spec.yPct / 100) * Math.max(60, height - spec.size)
+      : (spec.yPct / 100) * Math.max(60, height - spec.size - 8)
 
     return {
       spec,
@@ -710,7 +686,6 @@ function createParticles(
 function RoamingField({
   specs,
   mode,
-  strokeInk,
   isMono,
   reducedMotion,
   pointerRef,
@@ -718,7 +693,6 @@ function RoamingField({
 }: {
   specs:           ShapeSpec[]
   mode:            'page' | 'section'
-  strokeInk:       string
   isMono:          boolean
   reducedMotion:   boolean
   pointerRef:      MutableRefObject<PointerState>
@@ -726,9 +700,7 @@ function RoamingField({
 }) {
   const fieldRef     = useRef<HTMLDivElement>(null)
   const moverRefs    = useRef<(HTMLDivElement | null)[]>([])
-  const baseRefs     = useRef<(HTMLDivElement | null)[]>([])
-  const accentRefs   = useRef<(HTMLDivElement | null)[]>([])
-  const ringRefs     = useRef<(SVGSVGElement | null)[]>([])
+  const tileRefs     = useRef<(HTMLDivElement | null)[]>([])
   const boundsRef    = useRef({ width: 1200, height: mode === 'section' ? 245 : 3200 })
   const particlesRef = useRef<ParticleState[] | null>(null)
 
@@ -736,6 +708,10 @@ function RoamingField({
   const [isTabVisible, setIsTabVisible] = useState(
     () => typeof document === 'undefined' || !document.hidden,
   )
+
+  const borderColor = isMono ? '#F0F0F0' : '#000000'
+  const shadowColor = isMono ? '#F0F0F0' : '#000000'
+  const glyphStroke = isMono ? '#F0F0F0' : '#000000'
 
   /* Sync initial & resize bounds without layout thrash inside RAF */
   useEffect(() => {
@@ -756,11 +732,11 @@ function RoamingField({
         const scaleX = prev.width > 0 ? nextW / prev.width : 1
         particlesRef.current.forEach(p => {
           const minX = edgeMargin
-          const maxX = Math.max(edgeMargin + 10, nextW - p.spec.size - edgeMargin)
-          p.homeY = (p.spec.yPct / 100) * Math.max(60, nextH - p.spec.size)
+          const maxX = Math.max(edgeMargin + 10, nextW - p.spec.size - edgeMargin - 4)
+          p.homeY = (p.spec.yPct / 100) * Math.max(60, nextH - p.spec.size - 8)
           p.x = Math.min(maxX, Math.max(minX, p.x * scaleX))
           if (mode === 'section') {
-            p.y = Math.min(Math.max(6, nextH - p.spec.size - 6), Math.max(6, p.y))
+            p.y = Math.min(Math.max(6, nextH - p.spec.size - 10), Math.max(6, p.y))
           } else {
             p.y = p.homeY
           }
@@ -770,15 +746,11 @@ function RoamingField({
       if (reducedMotion && particlesRef.current) {
         particlesRef.current.forEach((p, idx) => {
           const moverEl = moverRefs.current[idx]
-          const baseEl = baseRefs.current[idx]
-          const accentEl = accentRefs.current[idx]
-          const ringEl = ringRefs.current[idx]
+          const tileEl = tileRefs.current[idx]
           if (moverEl) {
             moverEl.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.spec.rotate}deg)`
           }
-          if (baseEl) baseEl.style.opacity = String(baseRestOpacity)
-          if (accentEl) accentEl.style.opacity = '0'
-          if (ringEl) ringEl.style.opacity = '0.14'
+          if (tileEl) tileEl.style.opacity = String(baseRestOpacity)
         })
       }
     }
@@ -824,7 +796,7 @@ function RoamingField({
     }
   }, [])
 
-  /* Single RAF physics + edge-bounce + cursor wake + color illumination loop */
+  /* Single RAF physics + edge-bounce + cursor wake loop */
   useEffect(() => {
     const fieldEl = fieldRef.current
     if (!fieldEl) return
@@ -835,15 +807,11 @@ function RoamingField({
       particlesRef.current = list
       list.forEach((p, idx) => {
         const moverEl = moverRefs.current[idx]
-        const baseEl = baseRefs.current[idx]
-        const accentEl = accentRefs.current[idx]
-        const ringEl = ringRefs.current[idx]
+        const tileEl = tileRefs.current[idx]
         if (moverEl) {
           moverEl.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.spec.rotate}deg)`
         }
-        if (baseEl) baseEl.style.opacity = String(baseRestOpacity)
-        if (accentEl) accentEl.style.opacity = '0'
-        if (ringEl) ringEl.style.opacity = '0.14'
+        if (tileEl) tileEl.style.opacity = String(baseRestOpacity)
       })
       return
     }
@@ -886,9 +854,9 @@ function RoamingField({
         p.x += p.vx * dt
         p.rot += p.vRot * dt
 
-        /* Crisp screen/container edge bounce near 0% and 100% */
+        /* Crisp screen/container edge bounce accounting for 4px 3D extrusion shadow */
         const minX = edgeMargin
-        const maxX = Math.max(edgeMargin + 10, width - spec.size - edgeMargin)
+        const maxX = Math.max(edgeMargin + 10, width - spec.size - edgeMargin - 4)
         if (p.x <= minX) {
           p.x = minX
           p.vx = Math.abs(p.vx)
@@ -905,7 +873,7 @@ function RoamingField({
         if (mode === 'section') {
           p.y += p.vy * dt
           const minY = 6
-          const maxY = Math.max(12, height - spec.size - 6)
+          const maxY = Math.max(12, height - spec.size - 10)
           if (p.y < minY) {
             p.y = minY
             p.vy = Math.abs(p.vy)
@@ -958,32 +926,22 @@ function RoamingField({
         }
 
         const moverEl = moverRefs.current[i]
-        const baseEl = baseRefs.current[i]
-        const accentEl = accentRefs.current[i]
-        const ringEl = ringRefs.current[i]
+        const tileEl = tileRefs.current[i]
 
         if (moverEl) {
-          const maxDrawX = Math.max(4, width - spec.size - 4)
+          const maxDrawX = Math.max(4, width - spec.size - 8)
           const drawX = Math.min(maxDrawX, Math.max(4, p.x + p.repelX))
           const rawY = p.y + waveOffset + p.repelY
           const drawY = mode === 'section'
-            ? Math.min(Math.max(4, height - spec.size - 4), Math.max(4, rawY))
+            ? Math.min(Math.max(4, height - spec.size - 8), Math.max(4, rawY))
             : rawY
           const drawRot = p.rot + p.repelX * 0.45
           const scale = 1 + p.prox * 0.16
           moverEl.style.transform = `translate3d(${drawX.toFixed(2)}px, ${drawY.toFixed(2)}px, 0) rotate(${drawRot.toFixed(2)}deg) scale(${scale.toFixed(3)})`
         }
 
-        if (baseEl) {
-          baseEl.style.opacity = (baseRestOpacity + p.prox * (0.9 - baseRestOpacity)).toFixed(3)
-        }
-
-        if (accentEl) {
-          accentEl.style.opacity = (p.prox * 0.92).toFixed(3)
-        }
-
-        if (ringEl) {
-          ringEl.style.opacity = (0.14 + p.prox * 0.64).toFixed(3)
+        if (tileEl) {
+          tileEl.style.opacity = (baseRestOpacity + p.prox * (0.98 - baseRestOpacity)).toFixed(3)
         }
       }
 
@@ -1004,47 +962,20 @@ function RoamingField({
           key={spec.id}
           ref={el => { moverRefs.current[idx] = el }}
         >
-          <ShapeInner>
-            {spec.ring && (
-              <OrbitRing
-                ref={el => { ringRefs.current[idx] = el }}
-                viewBox="0 0 80 80"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="40"
-                  cy="40"
-                  r="36"
-                  stroke={strokeInk}
-                  strokeWidth="1.25"
-                  strokeDasharray="4 4"
-                />
-              </OrbitRing>
-            )}
-
-            <AccentLayer
-              ref={el => { accentRefs.current[idx] = el }}
-            >
-              <ShapeGraphic
-                kind={spec.kind}
-                size={spec.size}
-                strokeColor={isMono ? '#FFFFFF' : '#000000'}
-                fillColor={spec.accent}
-              />
-            </AccentLayer>
-
-            <BaseLayer
-              ref={el => { baseRefs.current[idx] = el }}
-              $restOpacity={baseRestOpacity}
-            >
-              <ShapeGraphic
-                kind={spec.kind}
-                size={spec.size}
-                strokeColor={strokeInk}
-              />
-            </BaseLayer>
-          </ShapeInner>
+          <StickerTile
+            ref={el => { tileRefs.current[idx] = el }}
+            $bg={isMono ? '#1A1A1A' : spec.accent}
+            $border={borderColor}
+            $shadow={shadowColor}
+            $size={spec.size}
+            $restOpacity={baseRestOpacity}
+          >
+            <ShapeGraphic
+              kind={spec.kind}
+              size={spec.size}
+              strokeColor={glyphStroke}
+            />
+          </StickerTile>
         </RoamingMover>
       ))}
     </div>
@@ -1064,11 +995,10 @@ export function SectionDoodles({ variant }: { variant: SectionDoodleVariant }) {
       <RoamingField
         specs={items}
         mode="section"
-        strokeInk={ctx.strokeInk}
         isMono={ctx.isMono}
         reducedMotion={ctx.reducedMotion}
         pointerRef={ctx.pointerRef}
-        baseRestOpacity={0.20}
+        baseRestOpacity={0.38}
       />
     </SectionConstellationLayer>
   )
@@ -1106,13 +1036,11 @@ export default function SectionsBackdrop({ children }: { children: ReactNode }) 
     }
   }, [reducedMotion])
 
-  const strokeInk = isMonoTheme ? '#F0F0F0' : '#000000'
   const ctxValue = useMemo<BackdropCtxValue>(() => ({
     pointerRef,
-    strokeInk,
     isMono: isMonoTheme,
     reducedMotion,
-  }), [strokeInk, isMonoTheme, reducedMotion])
+  }), [isMonoTheme, reducedMotion])
 
   return (
     <BackdropContext.Provider value={ctxValue}>
@@ -1121,11 +1049,10 @@ export default function SectionsBackdrop({ children }: { children: ReactNode }) 
           <RoamingField
             specs={BACKDROP_SHAPES}
             mode="page"
-            strokeInk={strokeInk}
             isMono={isMonoTheme}
             reducedMotion={reducedMotion}
             pointerRef={pointerRef}
-            baseRestOpacity={0.24}
+            baseRestOpacity={0.56}
           />
         </ShapesLayer>
 

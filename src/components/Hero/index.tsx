@@ -234,37 +234,6 @@ const AvatarNameText = styled.p`
   text-overflow: ellipsis;
 `
 
-const AvailableDot = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: ${({ theme }) => theme.typography.fontMono};
-  font-size: 0.68rem;
-  font-weight: ${({ theme }) => theme.typography.weights.bold};
-  color: #FFFFFF;
-  background: #000000;
-  padding: 0.3rem 0.65rem;
-  border: 2px solid #000000;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  flex-shrink: 0;
-
-  span {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #00E676;
-    box-shadow: 0 0 6px #00E676;
-    animation: pulse 2s infinite;
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.35; }
-    }
-  }
-`
-
 /* ─── Component ─── */
 export default function Hero() {
   const scrollToProjects = () =>
@@ -278,7 +247,6 @@ export default function Hero() {
   const greeting  = heroContent.greeting  || 'Hello, World'
   const role      = heroContent.role      || 'Front-End Developer | Junior Software Developer building responsive web interfaces and user-friendly applications with HTML, CSS, JavaScript, and React.js.'
   const cvUrl     = heroContent.cvUrl     || '/Maqhawe-Ngwenya-CV.pdf'
-  const available = heroContent.available !== false
 
   return (
     <HeroSection id="home">
@@ -358,12 +326,6 @@ export default function Hero() {
                 <AvatarMetaLabel>Front-End | Junior Software Dev</AvatarMetaLabel>
                 <AvatarNameText>Maqhawe T Ngwenya</AvatarNameText>
               </AvatarIdentity>
-              {available && (
-                <AvailableDot>
-                  <span />
-                  Open
-                </AvailableDot>
-              )}
             </AvatarFooter>
           </AvatarCard>
         </HeroVisual>
